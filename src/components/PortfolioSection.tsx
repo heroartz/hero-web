@@ -229,10 +229,11 @@ export function PortfolioSection() {
         </motion.div>
       </div>
 
-      {/* Real WebGL2 GlassDialog Case Study Modal */}
+      {/* Full-Viewport Editorial Case Study Sheet */}
       <ProjectModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
+        onSelectProject={setSelectedProject}
       />
     </section>
   );
