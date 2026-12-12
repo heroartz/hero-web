@@ -6,9 +6,7 @@ use wasm_bindgen_futures::JsFuture;
 
 use crate::app::use_app_state;
 use crate::components::glass::{sweep_action, GlassLayer, GlassLens};
-use crate::components::icons::{
-    ArrowRightIcon, ArrowUpRightIcon, CheckIcon, CopyIcon, MailIcon, RotateCcwIcon, SocialBrandIcon,
-};
+use crate::components::icons::{ArrowRightIcon, ArrowUpRightIcon};
 use crate::data::{dictionary, DIRECT_EMAIL, SOCIAL_LINKS};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -80,55 +78,73 @@ pub fn ContactSection() -> impl IntoView {
     };
 
     view! {
-        <section id="contact" class="scroll-mt-20 border-t border-rail">
-            <div class="relative mx-auto w-[calc(100%-1.5rem)] max-w-[1320px] border-x border-rail px-5 py-20 sm:w-[calc(100%-3rem)] sm:px-10 sm:py-24">
-                <i
-                    aria-hidden="true"
-                    class="rivet"
-                    style="left: -0.5px; top: -0.5px; translate: -50% -50%;"
-                />
-                <i
-                    aria-hidden="true"
-                    class="rivet"
-                    style="right: -0.5px; top: -0.5px; translate: 50% -50%;"
-                />
+        <section id="contact" class="scroll-mt-20 border-t border-border">
+            <div class="mx-auto max-w-[1120px] px-6 py-20 sm:px-10 sm:py-24">
+                <h2 class="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
+                    {move || dict().contact_title}
+                </h2>
+                <p class="mt-2.5 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+                    {move || dict().contact_subtitle}
+                </p>
 
-                <div class="max-w-2xl">
-                    <span class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-brand">
-                        {move || dict().contact_eyebrow}
-                    </span>
-                    <h2 class="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-[-0.025em] text-foreground sm:text-4xl">
-                        {move || dict().contact_title}
-                    </h2>
-                    <p class="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                        {move || dict().contact_subtitle}
-                    </p>
-                </div>
+                <div class="mt-12 grid grid-cols-1 gap-16 lg:grid-cols-12">
+                    <div class="lg:col-span-6">
+                        <div class="border-b border-border pb-8">
+                            <a
+                                href=format!("mailto:{DIRECT_EMAIL}")
+                                class="block break-all font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-foreground transition-colors hover:text-brand sm:text-3xl"
+                            >
+                                {DIRECT_EMAIL}
+                            </a>
+                            <button
+                                type="button"
+                                on:click=handle_copy_email
+                                class="mt-2.5 cursor-pointer text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+                            >
+                                {move || {
+                                    if copied.get() {
+                                        dict().contact_copied
+                                    } else {
+                                        dict().contact_copy
+                                    }
+                                }}
+                            </button>
+                        </div>
 
-                <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-                    <div class="relative isolate overflow-hidden rounded-xl border border-border bg-surface p-6 sm:p-8 lg:col-span-7">
-                        <form on:submit=handle_submit class="relative z-10 space-y-5">
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-foreground">
-                                    {move || dict().contact_form_title}
-                                </h3>
-                                <Show when=move || status.get() == FormStatus::Sent>
-                                    <button
-                                        type="button"
-                                        on:click=handle_reset
-                                        class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                                    >
-                                        <RotateCcwIcon class="size-3.5" />
-                                        <span>{move || dict().contact_send_another}</span>
-                                    </button>
-                                </Show>
-                            </div>
+                        <div class="mt-8">
+                            <h3 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                {move || dict().contact_links_title}
+                            </h3>
+                            <ul class="mt-4 divide-y divide-border border-t border-border">
+                                {SOCIAL_LINKS
+                                    .iter()
+                                    .map(|social| {
+                                        view! {
+                                            <li>
+                                                <a
+                                                    href=social.url
+                                                    target="_blank"
+                                                    rel="noreferrer noopener"
+                                                    class="group flex items-center justify-between py-3.5 text-sm font-medium text-foreground transition-colors hover:text-brand"
+                                                >
+                                                    <span>{social.name}</span>
+                                                    <ArrowUpRightIcon class="size-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand" />
+                                                </a>
+                                            </li>
+                                        }
+                                    })
+                                    .collect_view()}
+                            </ul>
+                        </div>
+                    </div>
 
-                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="lg:col-span-6">
+                        <form on:submit=handle_submit class="space-y-6">
+                            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 <div class="flex flex-col gap-1.5">
                                     <label
                                         for="contact-name"
-                                        class="text-xs font-semibold text-muted-foreground"
+                                        class="text-xs text-muted-foreground"
                                     >
                                         {move || dict().contact_name_label}
                                     </label>
@@ -144,14 +160,14 @@ pub fn ContactSection() -> impl IntoView {
                                             }
                                         }
                                         placeholder=move || dict().contact_name_placeholder
-                                        class="h-11 w-full rounded-lg border border-border-strong bg-muted/40 px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/25"
+                                        class="h-10 w-full border-b border-border-strong bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-none"
                                     />
                                 </div>
 
                                 <div class="flex flex-col gap-1.5">
                                     <label
                                         for="contact-email"
-                                        class="text-xs font-semibold text-muted-foreground"
+                                        class="text-xs text-muted-foreground"
                                     >
                                         {move || dict().contact_email_label}
                                     </label>
@@ -168,16 +184,16 @@ pub fn ContactSection() -> impl IntoView {
                                             }
                                         }
                                         placeholder=move || dict().contact_email_placeholder
-                                        class="h-11 w-full rounded-lg border border-border-strong bg-muted/40 px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/25"
+                                        class="h-10 w-full border-b border-border-strong bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-none"
                                     />
                                 </div>
                             </div>
 
                             <div class="flex flex-col gap-2">
-                                <span class="text-xs font-semibold text-muted-foreground">
+                                <span class="text-xs text-muted-foreground">
                                     {move || dict().contact_topic_label}
                                 </span>
-                                <div class="no-scrollbar max-w-full overflow-x-auto py-1.5 -my-1.5 sm:overflow-visible">
+                                <div class="no-scrollbar max-w-full overflow-x-auto py-1 -my-1 sm:overflow-visible">
                                     <div
                                         role="tablist"
                                         aria-label=move || dict().contact_topic_label
@@ -225,7 +241,7 @@ pub fn ContactSection() -> impl IntoView {
                             <div class="flex flex-col gap-1.5">
                                 <label
                                     for="contact-message"
-                                    class="text-xs font-semibold text-muted-foreground"
+                                    class="text-xs text-muted-foreground"
                                 >
                                     {move || dict().contact_message_label}
                                 </label>
@@ -241,11 +257,11 @@ pub fn ContactSection() -> impl IntoView {
                                         }
                                     }
                                     placeholder=move || dict().contact_message_placeholder
-                                    class="w-full resize-none rounded-lg border border-border-strong bg-muted/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/25"
+                                    class="w-full resize-none border-b border-border-strong bg-transparent py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-none"
                                 />
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-4 pt-1">
+                            <div class="flex flex-wrap items-center gap-4 pt-2">
                                 <button
                                     node_ref=submit_btn_ref
                                     type="submit"
@@ -384,96 +400,21 @@ pub fn ContactSection() -> impl IntoView {
                                 </button>
 
                                 <Show when=move || status.get() == FormStatus::Sent>
-                                    <p class="max-w-sm text-xs leading-relaxed text-muted-foreground">
-                                        {move || dict().contact_success_body}
-                                    </p>
+                                    <div class="flex flex-col gap-1">
+                                        <p class="text-xs text-muted-foreground">
+                                            {move || dict().contact_success_body}
+                                        </p>
+                                        <button
+                                            type="button"
+                                            on:click=handle_reset
+                                            class="w-fit cursor-pointer text-xs text-foreground underline underline-offset-4 hover:text-brand"
+                                        >
+                                            {move || dict().contact_send_another}
+                                        </button>
+                                    </div>
                                 </Show>
                             </div>
                         </form>
-                    </div>
-
-                    <div class="flex flex-col gap-5 lg:col-span-5">
-                        <div class="rounded-xl border border-border bg-surface p-5 sm:p-6">
-                            <div class="flex items-center justify-between gap-3">
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-stage text-brand">
-                                        <MailIcon class="size-4" />
-                                    </span>
-                                    <div class="min-w-0">
-                                        <div class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                                            {move || dict().contact_direct_email_label}
-                                        </div>
-                                        <a
-                                            href=format!("mailto:{DIRECT_EMAIL}")
-                                            class="block truncate text-sm font-semibold text-foreground hover:underline sm:text-base"
-                                        >
-                                            {DIRECT_EMAIL}
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    data-glass-host=""
-                                    on:click=handle_copy_email
-                                    class="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-muted px-4 text-[13px] font-semibold whitespace-nowrap select-none text-foreground outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2"
-                                >
-                                    <GlassLayer material="tinted" />
-                                    <Show
-                                        when=move || copied.get()
-                                        fallback=|| view! { <CopyIcon class="size-3.5" /> }
-                                    >
-                                        <CheckIcon class="size-3.5 text-emerald-500" />
-                                    </Show>
-                                    <span>
-                                        {move || {
-                                            if copied.get() {
-                                                dict().contact_copied
-                                            } else {
-                                                dict().contact_copy_email
-                                            }
-                                        }}
-                                    </span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="flex-1 rounded-xl border border-border bg-surface p-5 sm:p-6">
-                            <h3 class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                                {move || dict().contact_socials_title}
-                            </h3>
-
-                            <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                                {SOCIAL_LINKS
-                                    .iter()
-                                    .map(|social| {
-                                        view! {
-                                            <a
-                                                href=social.url
-                                                target="_blank"
-                                                rel="noreferrer noopener"
-                                                class="group flex items-center justify-between gap-2.5 rounded-lg border border-border bg-muted/50 p-3.5 transition-colors duration-150 hover:border-border-strong hover:bg-stage"
-                                            >
-                                                <div class="flex min-w-0 items-center gap-3">
-                                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-foreground">
-                                                        <SocialBrandIcon platform=social.id />
-                                                    </span>
-                                                    <div class="min-w-0">
-                                                        <div class="text-sm font-semibold text-foreground">
-                                                            {social.name}
-                                                        </div>
-                                                        <div class="truncate text-[11px] text-muted-foreground">
-                                                            {move || social.category.get(state.locale.get())}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <ArrowUpRightIcon class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
-                                            </a>
-                                        }
-                                    })
-                                    .collect_view()}
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>

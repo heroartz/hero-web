@@ -45,12 +45,6 @@ pub enum FilterCategory {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ProjectMetric {
-    pub label: Localized,
-    pub value: &'static str,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ProjectProcessStep {
     pub title: Localized,
     pub description: Localized,
@@ -61,7 +55,6 @@ pub struct YouTubeMedia {
     pub video_id: &'static str,
     pub url: &'static str,
     pub start_seconds: u32,
-    pub duration_formatted: &'static str,
     pub channel: &'static str,
     pub credit_role: Localized,
 }
@@ -82,73 +75,35 @@ pub struct Project {
     pub slug: &'static str,
     pub category: Discipline,
     pub title: Localized,
-    pub subtitle: Localized,
     pub summary: Localized,
     pub year: &'static str,
     pub client: Localized,
     pub role: Localized,
     pub tools: &'static [&'static str],
-    pub tags: &'static [Localized],
-    pub featured: bool,
     pub challenge: Localized,
     pub solution: Localized,
     pub deliverables: &'static [Localized],
-    pub metrics: &'static [ProjectMetric],
     pub process_steps: &'static [ProjectProcessStep],
     pub media: ProjectMedia,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct SkillTool {
-    pub name: &'static str,
-    pub level: u8,
-    pub note: Localized,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct SkillGroup {
-    pub id: &'static str,
-    pub discipline: Discipline,
-    pub code: &'static str,
+pub struct DisciplineItem {
     pub title: Localized,
-    pub subtitle: Localized,
     pub description: Localized,
-    pub tools: &'static [SkillTool],
-    pub highlights: &'static [Localized],
+    pub tools: &'static [&'static str],
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct MethodologyStep {
-    pub number: &'static str,
+pub struct WorkingPrinciple {
     pub title: Localized,
-    pub subtitle: Localized,
     pub description: Localized,
-    pub disciplines: &'static [Discipline],
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum SocialPlatform {
-    Behance,
-    Dribbble,
-    SoundCloud,
-    Spotify,
-    LinkedIn,
-    GitHub,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SocialLink {
-    pub id: SocialPlatform,
     pub name: &'static str,
     pub url: &'static str,
-    pub category: Localized,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct HeroPillar {
-    pub tag: &'static str,
-    pub title: &'static str,
-    pub desc: &'static str,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -160,8 +115,6 @@ pub struct TopicOption {
 #[derive(Clone, Copy, Debug)]
 pub struct Dictionary {
     pub brand_name: &'static str,
-    pub brand_monogram: &'static str,
-    pub brand_role_short: &'static str,
 
     pub nav_projects: &'static str,
     pub nav_skills: &'static str,
@@ -172,59 +125,44 @@ pub struct Dictionary {
     pub nav_menu: &'static str,
     pub nav_close: &'static str,
 
-    pub hero_availability: &'static str,
-    pub hero_disciplines: [&'static str; 3],
-    pub hero_headline_lead: &'static str,
-    pub hero_headline_accent: &'static str,
-    pub hero_manifesto: &'static str,
+    pub hero_headline: &'static str,
+    pub hero_subtitle: &'static str,
     pub hero_cta_projects: &'static str,
     pub hero_cta_contact: &'static str,
-    pub hero_pillars: [HeroPillar; 3],
 
-    pub portfolio_eyebrow: &'static str,
     pub portfolio_title: &'static str,
-    pub portfolio_subtitle: &'static str,
     pub filter_all: &'static str,
     pub filter_ui_ux: &'static str,
     pub filter_graphic: &'static str,
     pub filter_production: &'static str,
-    pub inspect_case: &'static str,
+    pub modal_back: &'static str,
     pub modal_client: &'static str,
     pub modal_role: &'static str,
     pub modal_year: &'static str,
-    pub modal_challenge: &'static str,
-    pub modal_solution: &'static str,
+    pub modal_tools: &'static str,
+    pub modal_context: &'static str,
+    pub modal_approach: &'static str,
     pub modal_process: &'static str,
     pub modal_deliverables: &'static str,
-    pub modal_tools: &'static str,
     pub modal_close: &'static str,
+    pub modal_visit_site: &'static str,
+    pub modal_watch_youtube: &'static str,
+    pub modal_next_project: &'static str,
 
-    pub skills_eyebrow: &'static str,
     pub skills_title: &'static str,
-    pub skills_subtitle: &'static str,
-    pub skills_synergy_title: &'static str,
-    pub skills_synergy_body: &'static str,
-    pub skills_stat_years: &'static str,
-    pub skills_stat_shipped: &'static str,
-    pub skills_stat_disciplines: &'static str,
-    pub skills_live_synth: &'static str,
+    pub skills_tools_heading: &'static str,
 
-    pub about_eyebrow: &'static str,
     pub about_title: &'static str,
-    pub about_subtitle: &'static str,
-    pub about_bio_heading: &'static str,
     pub about_bio_p1: &'static str,
     pub about_bio_p2: &'static str,
     pub about_location_label: &'static str,
     pub about_location_value: &'static str,
     pub about_focus_label: &'static str,
     pub about_focus_value: &'static str,
-    pub about_workflow_title: &'static str,
+    pub about_approach_title: &'static str,
 
-    pub contact_eyebrow: &'static str,
     pub contact_title: &'static str,
     pub contact_subtitle: &'static str,
-    pub contact_form_title: &'static str,
     pub contact_name_label: &'static str,
     pub contact_name_placeholder: &'static str,
     pub contact_email_label: &'static str,
@@ -239,240 +177,165 @@ pub struct Dictionary {
     pub contact_success_body: &'static str,
     pub contact_send_another: &'static str,
     pub contact_error_fields: &'static str,
-    pub contact_direct_email_label: &'static str,
-    pub contact_copy_email: &'static str,
+    pub contact_copy: &'static str,
     pub contact_copied: &'static str,
-    pub contact_socials_title: &'static str,
+    pub contact_links_title: &'static str,
 
-    pub footer_note: &'static str,
     pub footer_back_to_top: &'static str,
-    pub footer_rights: &'static str,
 }
 
 pub const DIRECT_EMAIL: &str = "hello@canerkaya.studio";
 
 pub const DICT_TR: Dictionary = Dictionary {
     brand_name: "Caner Kaya",
-    brand_monogram: "CK",
-    brand_role_short: "Tasarım & Prodüksiyon",
 
     nav_projects: "Projeler",
-    nav_skills: "Yetenekler",
+    nav_skills: "Uzmanlık",
     nav_about: "Hakkımda",
     nav_contact: "İletişim",
-    nav_theme_light: "Açık moda geç",
-    nav_theme_dark: "Koyu moda geç",
+    nav_theme_light: "Açık tema",
+    nav_theme_dark: "Koyu tema",
     nav_menu: "Menü",
     nav_close: "Kapat",
 
-    hero_availability: "2026 projeleri ve yaratıcı iş birlikleri için müsait",
-    hero_disciplines: ["Grafik Tasarımcı", "UI/UX Tasarımcısı", "Prodüktör"],
-    hero_headline_lead: "Işık, arayüz ve sesin",
-    hero_headline_accent: "akışkan kesişimi.",
-    hero_manifesto: "Görsel İletişim, Dijital Ürün Deneyimi ve Ses/Medya Prodüksiyonu disiplinlerini tek bir estetik dil altında birleştiriyorum. Piksel hassasiyetinde arayüzlerden akılda kalıcı marka kimliklerine ve atmosferik ses dünyalarına uzanan bütünsel deneyimler üretiyorum.",
-    hero_cta_projects: "Projeleri İncele",
-    hero_cta_contact: "İletişime Geç",
-    hero_pillars: [
-        HeroPillar {
-            tag: "01 · Görsel İletişim",
-            title: "Grafik & Marka Kimliği",
-            desc: "Tipografik sistemler, görsel yönetmenlik ve dijital kompozisyon",
-        },
-        HeroPillar {
-            tag: "02 · Dijital Ürün",
-            title: "UI/UX & Tasarım Sistemleri",
-            desc: "Figma tasarım sistemleri, ürün arayüzleri ve etkileşimli prototipler",
-        },
-        HeroPillar {
-            tag: "03 · Ses & Medya",
-            title: "Müzik & Ses Prodüksiyonu",
-            desc: "Orijinal besteler, ses tasarımı ve miks/mastering",
-        },
-    ],
+    hero_headline: "Arayüz tasarımı, grafik ve ses prodüksiyonu.",
+    hero_subtitle: "İstanbul merkezli bağımsız UI/UX tasarımcısı, grafik tasarımcı ve müzik prodüktörü.",
+    hero_cta_projects: "Projeler",
+    hero_cta_contact: "İletişim",
 
-    portfolio_eyebrow: "Seçili İşler",
-    portfolio_title: "Disiplinler Arası Portfolyo",
-    portfolio_subtitle: "Dijital ürün arayüzleri, marka kimliği çalışmaları ve doğrudan tarayıcıda deneyimleyebileceğiniz orijinal ses prodüksiyonları.",
+    portfolio_title: "Projeler",
     filter_all: "Tümü",
-    filter_ui_ux: "UI/UX Tasarım",
-    filter_graphic: "Grafik & Marka Kimliği",
-    filter_production: "Prodüksiyon & Ses",
-    inspect_case: "Detayları İncele",
-    modal_client: "Müşteri / Bağlam",
+    filter_ui_ux: "UI/UX",
+    filter_graphic: "Grafik",
+    filter_production: "Ses Prodüksiyonu",
+    modal_back: "Projeler",
+    modal_client: "Müşteri",
     modal_role: "Rol",
     modal_year: "Yıl",
-    modal_challenge: "Problem & Bağlam",
-    modal_solution: "Yaratıcı Yaklaşım",
-    modal_process: "Tasarım & Prodüksiyon Süreci",
-    modal_deliverables: "Teslimatlar",
-    modal_tools: "Kullanılan Araçlar",
-    modal_close: "Pencereyi kapat",
+    modal_tools: "Araç",
+    modal_context: "Bağlam",
+    modal_approach: "Yaklaşım",
+    modal_process: "Süreç",
+    modal_deliverables: "Kapsam",
+    modal_close: "Kapat",
+    modal_visit_site: "Siteyi aç",
+    modal_watch_youtube: "YouTube'da izle",
+    modal_next_project: "Sonraki proje",
 
-    skills_eyebrow: "Yetenekler & Araç Seti",
-    skills_title: "Çok Disiplinli Üretim Ekosistemi",
-    skills_subtitle: "Görsel estetik, arayüz hassasiyeti ve ses prodüksiyonunu aynı çalışma masasında buluşturan araçlar.",
-    skills_synergy_title: "Tek Çatı, Sıfır Kopukluk",
-    skills_synergy_body: "Bir markanın görsel kimliğini kurarken aynı anda dijital arayüzünü tasarlıyor ve ses atmosferini besteliyorum.",
-    skills_stat_years: "Yıl Deneyim",
-    skills_stat_shipped: "Tamamlanan Proje",
-    skills_stat_disciplines: "Ana Disiplin",
-    skills_live_synth: "Sinyal Zinciri Aktif",
+    skills_title: "Uzmanlık & Araçlar",
+    skills_tools_heading: "Kullandığım araçlar",
 
-    about_eyebrow: "Hakkımda & Süreç",
-    about_title: "Estetik, İşlev ve Ritmin Dengesi",
-    about_subtitle: "Her projeye yalnızca nasıl göründüğüyle değil; nasıl hissettirdiği, hareket ettiği ve duyulduğuyla yaklaşırım.",
-    about_bio_heading: "Tasarım ve sesin ortak dilinde üretim yapan multidisipliner bir yaratıcıyım.",
-    about_bio_p1: "Grafik tasarım kökenim bana tipografi, kompozisyon ve görsel yönetmenlikte disiplin kazandırdı. UI/UX tasarımı ise bu estetiği yaşayan, akıcı dijital ürün deneyimlerine dönüştürmemi sağladı.",
-    about_bio_p2: "Müzik prodüksiyonu ve ses tasarımı tüm bu görsel dünyalara duygu, tempo ve atmosfer katıyor. İstanbul merkezli olarak dünyanın her yerinden yenilikçi stüdyolar, teknoloji girişimleri ve sanatçılarla çalışıyorum.",
+    about_title: "Hakkımda",
+    about_bio_p1: "Grafik tasarım ve arayüz tasarımı üzerine çalışıyor; dijital ürünler, marka görselleri ve oyun/medya projeleri için müzik üretiyorum.",
+    about_bio_p2: "Gereksiz süsten uzak, net hiyerarşiye ve temiz uygulama detaylarına odaklanan bir çalışma biçimini tercih ediyorum. İstanbul merkezli olarak uzaktan çalışıyorum.",
     about_location_label: "Konum",
-    about_location_value: "İstanbul · Uzaktan Global",
-    about_focus_label: "Odak Alanı",
-    about_focus_value: "Tasarım Sistemleri · Marka · Ses Prodüksiyonu",
-    about_workflow_title: "Çalışma Metodolojisi",
+    about_location_value: "İstanbul, TR",
+    about_focus_label: "Alanlar",
+    about_focus_value: "UI/UX, Grafik Tasarım, Ses Prodüksiyonu",
+    about_approach_title: "Çalışma şekli",
 
-    contact_eyebrow: "İletişim",
-    contact_title: "Bir Sonraki Deneyimi Birlikte Tasarlayalım",
-    contact_subtitle: "Yeni bir dijital ürün, marka kimliği ya da ses prodüksiyonu projeniz mi var? Kısa bir not bırakın, 24 saat içinde dönüş yapayım.",
-    contact_form_title: "Proje Mesajı Gönder",
-    contact_name_label: "Adınız Soyadınız",
-    contact_name_placeholder: "Örn. Deniz Yılmaz",
-    contact_email_label: "E-posta Adresiniz",
-    contact_email_placeholder: "deniz@studio.com",
-    contact_topic_label: "İlgilendiğiniz Disiplin",
+    contact_title: "İletişim",
+    contact_subtitle: "Bir proje ya da iş birliği için doğrudan yazabilirsiniz.",
+    contact_name_label: "İsim",
+    contact_name_placeholder: "Adınız",
+    contact_email_label: "E-posta",
+    contact_email_placeholder: "ornek@domain.com",
+    contact_topic_label: "Konu",
     contact_topics: [
-        TopicOption { id: "ui-ux", label: "UI/UX & Web" },
-        TopicOption { id: "graphic", label: "Grafik & Marka" },
-        TopicOption { id: "production", label: "Ses & Prodüksiyon" },
-        TopicOption { id: "full", label: "Bütünsel İş Birliği" },
+        TopicOption { id: "ui-ux", label: "UI/UX" },
+        TopicOption { id: "graphic", label: "Grafik" },
+        TopicOption { id: "production", label: "Ses" },
+        TopicOption { id: "other", label: "Diğer" },
     ],
-    contact_message_label: "Proje Özeti",
-    contact_message_placeholder: "Hedefinizden, zaman çizelgenizden veya aklınızdaki fikirden kısaca bahsedin...",
+    contact_message_label: "Mesaj",
+    contact_message_placeholder: "Proje hakkında kısa bir özet...",
     contact_submit: "Mesajı Gönder",
-    contact_submitting: "Gönderiliyor...",
-    contact_success_title: "Mesajınız ulaştı!",
-    contact_success_body: "Paylaştığınız not için teşekkürler. En geç 24 saat içinde e-posta üzerinden sizinle iletişime geçeceğim.",
-    contact_send_another: "Yeni Mesaj Yaz",
-    contact_error_fields: "Lütfen tüm alanları geçerli şekilde doldurun.",
-    contact_direct_email_label: "Doğrudan E-posta",
-    contact_copy_email: "Kopyala",
+    contact_submitting: "Gönderiliyor",
+    contact_success_title: "Gönderildi",
+    contact_success_body: "Mesajınız alındı, en kısa sürede dönüş yapacağım.",
+    contact_send_another: "Yeni mesaj",
+    contact_error_fields: "Tüm alanları doldurun",
+    contact_copy: "Kopyala",
     contact_copied: "Kopyalandı",
-    contact_socials_title: "Platformlar & Kanallar",
+    contact_links_title: "Bağlantılar",
 
-    footer_note: "Rust, Leptos ve WebAssembly ile özenle geliştirildi.",
-    footer_back_to_top: "Yukarı çık",
-    footer_rights: "Tüm hakları saklıdır.",
+    footer_back_to_top: "Yukarı",
 };
 
 pub const DICT_EN: Dictionary = Dictionary {
     brand_name: "Caner Kaya",
-    brand_monogram: "CK",
-    brand_role_short: "Design & Production",
 
-    nav_projects: "Projects",
-    nav_skills: "Skills",
+    nav_projects: "Work",
+    nav_skills: "Practice",
     nav_about: "About",
     nav_contact: "Contact",
-    nav_theme_light: "Switch to light mode",
-    nav_theme_dark: "Switch to dark mode",
+    nav_theme_light: "Light theme",
+    nav_theme_dark: "Dark theme",
     nav_menu: "Menu",
     nav_close: "Close",
 
-    hero_availability: "Available for select 2026 projects & collaborations",
-    hero_disciplines: ["Graphic Designer", "UI/UX Designer", "Producer"],
-    hero_headline_lead: "Where light, interface,",
-    hero_headline_accent: "and sound converge.",
-    hero_manifesto: "Uniting Visual Communication, Digital Product Experience, and Audio/Media Production under one cohesive aesthetic. From pixel-precise interfaces to sculptural brand identities and atmospheric soundscapes.",
-    hero_cta_projects: "Explore Projects",
+    hero_headline: "Interface design, graphics, and music production.",
+    hero_subtitle: "Independent UI/UX designer, graphic designer, and music producer based in Istanbul.",
+    hero_cta_projects: "View Work",
     hero_cta_contact: "Get in Touch",
-    hero_pillars: [
-        HeroPillar {
-            tag: "01 · Visual Communication",
-            title: "Graphic & Brand Identity",
-            desc: "Typographic systems, art direction & digital composition",
-        },
-        HeroPillar {
-            tag: "02 · Digital Products",
-            title: "UI/UX & Design Systems",
-            desc: "Figma design systems, product interfaces & interactive prototypes",
-        },
-        HeroPillar {
-            tag: "03 · Sound & Media",
-            title: "Music & Audio Production",
-            desc: "Original scores, sound design & mixing/mastering",
-        },
-    ],
 
-    portfolio_eyebrow: "Selected Works",
-    portfolio_title: "Multidisciplinary Portfolio",
-    portfolio_subtitle: "Digital product interfaces, visual identity work, and original audio productions you can experience directly in the browser.",
+    portfolio_title: "Work",
     filter_all: "All",
-    filter_ui_ux: "UI/UX Design",
-    filter_graphic: "Graphic & Brand",
-    filter_production: "Production & Audio",
-    inspect_case: "View Case Study",
-    modal_client: "Client / Context",
+    filter_ui_ux: "UI/UX",
+    filter_graphic: "Graphic",
+    filter_production: "Audio Production",
+    modal_back: "Work",
+    modal_client: "Client",
     modal_role: "Role",
     modal_year: "Year",
-    modal_challenge: "Challenge & Context",
-    modal_solution: "Creative Approach",
-    modal_process: "Design & Production Process",
-    modal_deliverables: "Deliverables",
-    modal_tools: "Tools & Stack",
-    modal_close: "Close dialog",
+    modal_tools: "Tool",
+    modal_context: "Context",
+    modal_approach: "Approach",
+    modal_process: "Process",
+    modal_deliverables: "Scope",
+    modal_close: "Close",
+    modal_visit_site: "Visit site",
+    modal_watch_youtube: "Watch on YouTube",
+    modal_next_project: "Next project",
 
-    skills_eyebrow: "Skills & Toolset",
-    skills_title: "Multidisciplinary Craft Stack",
-    skills_subtitle: "The instruments bridging visual direction, interface precision, and music production on one desk.",
-    skills_synergy_title: "One Mind, Zero Translation Loss",
-    skills_synergy_body: "I craft the visual identity, design the interactive product in Figma, and compose the sonic atmosphere—keeping every detail aligned.",
-    skills_stat_years: "Years Craft",
-    skills_stat_shipped: "Shipped Works",
-    skills_stat_disciplines: "Core Disciplines",
-    skills_live_synth: "Signal Chain Active",
+    skills_title: "Practice & Tools",
+    skills_tools_heading: "Tools",
 
-    about_eyebrow: "About & Process",
-    about_title: "Balancing Aesthetics, Function & Rhythm",
-    about_subtitle: "I approach every project not just by how it looks, but how it feels, responds, and resonates.",
-    about_bio_heading: "A multidisciplinary creative crafting at the intersection of visuals, interaction, and sound.",
-    about_bio_p1: "My foundation in graphic design instilled a deep respect for typography, spatial grids, and visual craft. Moving into UI/UX design let me turn those principles into fluid, intuitive digital products.",
-    about_bio_p2: "Music production and sound design complete the picture—bringing tempo, emotion, and acoustic depth to digital experiences. Based in Istanbul, collaborating globally with ambitious founders, studios, and artists.",
+    about_title: "About",
+    about_bio_p1: "I design digital interfaces and visual assets, and compose music for games and digital media.",
+    about_bio_p2: "I favor clear structure, restrained typography, and clean execution over unnecessary decoration. Based in Istanbul and working remotely.",
     about_location_label: "Location",
-    about_location_value: "Istanbul · Worldwide Remote",
+    about_location_value: "Istanbul, TR",
     about_focus_label: "Focus",
-    about_focus_value: "Design Systems · Identity · Audio Production",
-    about_workflow_title: "Working Methodology",
+    about_focus_value: "UI/UX, Graphic Design, Audio Production",
+    about_approach_title: "How I work",
 
-    contact_eyebrow: "Contact",
-    contact_title: "Let's Craft Your Next Experience",
-    contact_subtitle: "Have a digital product, brand identity, or audio production project in mind? Drop a note and I will reply within 24 hours.",
-    contact_form_title: "Send a Project Inquiry",
-    contact_name_label: "Full Name",
-    contact_name_placeholder: "e.g. Alex Morgan",
-    contact_email_label: "Email Address",
-    contact_email_placeholder: "alex@studio.com",
-    contact_topic_label: "Primary Discipline",
+    contact_title: "Contact",
+    contact_subtitle: "Write directly if you have a project or collaboration in mind.",
+    contact_name_label: "Name",
+    contact_name_placeholder: "Your name",
+    contact_email_label: "Email",
+    contact_email_placeholder: "you@domain.com",
+    contact_topic_label: "Topic",
     contact_topics: [
-        TopicOption { id: "ui-ux", label: "UI/UX & Web" },
-        TopicOption { id: "graphic", label: "Graphic & Brand" },
-        TopicOption { id: "production", label: "Audio & Production" },
-        TopicOption { id: "full", label: "Multidisciplinary" },
+        TopicOption { id: "ui-ux", label: "UI/UX" },
+        TopicOption { id: "graphic", label: "Graphic" },
+        TopicOption { id: "production", label: "Audio" },
+        TopicOption { id: "other", label: "Other" },
     ],
-    contact_message_label: "Project Brief",
-    contact_message_placeholder: "Tell me briefly about your goals, timeline, or the vision you want to bring to life...",
+    contact_message_label: "Message",
+    contact_message_placeholder: "Brief note about your project...",
     contact_submit: "Send Message",
-    contact_submitting: "Sending...",
-    contact_success_title: "Message received!",
-    contact_success_body: "Thanks for reaching out. I will review your brief and get back to you via email within 24 hours.",
-    contact_send_another: "Send Another Message",
-    contact_error_fields: "Please fill in all fields with valid details.",
-    contact_direct_email_label: "Direct Email",
-    contact_copy_email: "Copy",
+    contact_submitting: "Sending",
+    contact_success_title: "Sent",
+    contact_success_body: "Thanks for reaching out. I will reply shortly.",
+    contact_send_another: "New message",
+    contact_error_fields: "Please fill all fields",
+    contact_copy: "Copy",
     contact_copied: "Copied",
-    contact_socials_title: "Platforms & Channels",
+    contact_links_title: "Links",
 
-    footer_note: "Crafted with Rust, Leptos & WebAssembly.",
-    footer_back_to_top: "Back to top",
-    footer_rights: "All rights reserved.",
+    footer_back_to_top: "Top",
 };
 
 pub const fn dictionary(locale: Locale) -> &'static Dictionary {
@@ -485,92 +348,50 @@ pub const fn dictionary(locale: Locale) -> &'static Dictionary {
 pub const PROJECTS: &[Project] = &[
     Project {
         id: "nodesty",
-        slug: "nodesty-web-ui-ux",
+        slug: "nodesty",
         category: Discipline::UiUx,
-        title: Localized::new(
-            "Nodesty — Web Arayüzü & Ürün Tasarımı",
-            "Nodesty — Web Interface & Product Design",
-        ),
-        subtitle: Localized::new(
-            "Modern karanlık tema estetiği, sade bilgi mimarisi ve Figma tasarım sistemi",
-            "Modern dark-theme aesthetic, clear information architecture & Figma design system",
-        ),
+        title: Localized::new("Nodesty", "Nodesty"),
         summary: Localized::new(
-            "Nodesty web platformu için Figma üzerinde baştan sona kurgulanan kullanıcı deneyimi, arayüz tasarımı ve ölçeklenebilir bileşen sistemi.",
-            "End-to-end user experience, interface design, and scalable component system crafted in Figma for the Nodesty web platform.",
+            "Nodesty web sitesi için Figma üzerinde hazırlanan arayüz tasarımı ve bileşen sistemi.",
+            "Web interface design and Figma component library created for Nodesty.",
         ),
         year: "2026",
         client: Localized::new("Nodesty", "Nodesty"),
         role: Localized::new("UI/UX Tasarımcısı", "UI/UX Designer"),
         tools: &["Figma"],
-        tags: &[
-            Localized::new("UI/UX Tasarım", "UI/UX Design"),
-            Localized::new("Web Arayüzü", "Web Interface"),
-            Localized::new("Tasarım Sistemi", "Design System"),
-        ],
-        featured: true,
         challenge: Localized::new(
-            "Çok sayıda sayfa ve akışı barındıran bir dijital platformda görsel karmaşayı azaltıp kullanıcıların aradıklarına zahmetsizce ulaşabileceği, tutarlı ve güven veren bir arayüz dili oluşturmak.",
-            "Reducing visual clutter across a multi-page digital platform to establish a cohesive, trustworthy interface language where visitors can navigate effortlessly.",
+            "Birden fazla sayfa ve ürün grubunu barındıran bir web sitesinde kalabalık yaratmadan net bir gezinme ve sayfa düzeni kurmak.",
+            "Structuring a multi-page product site with clear navigation and hierarchy without visual noise.",
         ),
         solution: Localized::new(
-            "Net tipografik hiyerarşi, dengeli boşluk kullanımı, yüksek kontrastlı karanlık tema ve Figma değişkenleriyle yönetilen modüler bir tasarım sistemi kurgulandı.",
-            "Designed a crisp typographic hierarchy, balanced spacing, a high-contrast dark theme, and a modular design system powered by Figma variables.",
+            "Karanlık tema üzerinde yüksek okunabilirlik sağlayan sade tipografi, düzenli boşluklar ve Figma değişkenleriyle yönetilen ortak bileşenler tasarlandı.",
+            "Built a dark-mode visual system focused on legibility, consistent spacing, and reusable Figma components.",
         ),
         deliverables: &[
-            Localized::new("Uçtan Uca Web UI/UX Tasarımı", "End-to-End Web UI/UX Design"),
-            Localized::new(
-                "Figma Bileşen Kütüphanesi & Stil Rehberi",
-                "Figma Component Library & Style Guide",
-            ),
-            Localized::new(
-                "Masaüstü & Mobil Duyarlı Ekran Akışları",
-                "Responsive Desktop & Mobile Flows",
-            ),
-        ],
-        metrics: &[
-            ProjectMetric {
-                label: Localized::new("Tasarım Aracı", "Design Tool"),
-                value: "Figma",
-            },
-            ProjectMetric {
-                label: Localized::new("Görsel Dil", "Visual Mode"),
-                value: "Dark UI",
-            },
-            ProjectMetric {
-                label: Localized::new("Yayın Durumu", "Status"),
-                value: "Live",
-            },
+            Localized::new("Web arayüz tasarımı", "Web interface design"),
+            Localized::new("Figma bileşen kütüphanesi", "Figma component library"),
+            Localized::new("Masaüstü ve mobil ekranlar", "Desktop and mobile layouts"),
         ],
         process_steps: &[
             ProjectProcessStep {
-                title: Localized::new(
-                    "Bilgi Mimarisi & Wireframe",
-                    "Information Architecture & Wireframing",
-                ),
+                title: Localized::new("Sayfa düzeni", "Layout & hierarchy"),
                 description: Localized::new(
-                    "Sayfa hiyerarşisi ve kullanıcı yolculukları sadeleştirilerek ana aksiyonların ilk bakışta öne çıkması sağlandı.",
-                    "Simplified page hierarchy and user journeys so primary actions stand out immediately at a glance.",
+                    "Ana sayfa ve alt sayfa akışları kullanıcıların içeriğe hızlı ulaşacağı şekilde sadeleştirildi.",
+                    "Simplified page structure and navigation flows so key actions are easy to locate.",
                 ),
             },
             ProjectProcessStep {
-                title: Localized::new(
-                    "Görsel Dil & Figma Tasarım Sistemi",
-                    "Visual Direction & Figma Design System",
-                ),
+                title: Localized::new("Bileşen sistemi", "Component system"),
                 description: Localized::new(
-                    "Tipografi skalası, renk token'ları, kart düzenleri ve etkileşim durumları Figma üzerinde yeniden kullanılabilir bileşenler hâline getirildi.",
-                    "Built reusable Figma components covering typography scales, color tokens, card layouts, and interactive states.",
+                    "Tipografi, renk ve tekrar eden arayüz parçaları Figma üzerinde düzenli bileşenler hâline getirildi.",
+                    "Organized typography, colors, and recurring UI elements into reusable Figma components.",
                 ),
             },
             ProjectProcessStep {
-                title: Localized::new(
-                    "Duyarlı Ekranlar & Teslimat",
-                    "Responsive Screens & Handoff",
-                ),
+                title: Localized::new("Duyarlı uyarlama", "Responsive adaptation"),
                 description: Localized::new(
-                    "Masaüstü ve mobil kırılım noktaları için tüm ekranlar detaylandırılarak geliştirmeye hazır şekilde teslim edildi.",
-                    "Refined layouts across desktop and mobile breakpoints and delivered clean specs for implementation.",
+                    "Tüm ekranlar masaüstü ve mobil boyutlar için detaylandırılıp uygulamaya hazır teslim edildi.",
+                    "Adapted all layouts across desktop and mobile breakpoints for clean implementation.",
                 ),
             },
         ],
@@ -582,98 +403,49 @@ pub const PROJECTS: &[Project] = &[
     },
     Project {
         id: "mineplex-whats-new",
-        slug: "mineplex-whats-new-soundtrack",
+        slug: "whats-new-in-mineplex",
         category: Discipline::Production,
-        title: Localized::new(
-            "What's New in Mineplex? — Orijinal Müzik & Ses Prodüksiyonu",
-            "What's New in Mineplex? — Original Music & Audio Production",
-        ),
-        subtitle: Localized::new(
-            "Mineplex Games resmi duyuru videosu için özgün beste ve miksaj",
-            "Original score & audio production for Mineplex Games' official reveal",
-        ),
+        title: Localized::new("What's New in Mineplex?", "What's New in Mineplex?"),
         summary: Localized::new(
-            "Mineplex'in yeni dönemini, Clans, Ranks, Progression ve Communities güncellemelerini tanıtan resmi 'What's New in Mineplex?' videosu için bestelenip prodüksiyonu üstlenilen özgün müzik çalışması.",
-            "Original soundtrack composed and produced for Mineplex Games' official 'What's New in Mineplex?' video—scoring the network's new era across Clans, Ranks, Progression, and Communities.",
+            "Mineplex Games'in resmi duyuru videosu için bestelenen ve mikslenen orijinal müzik.",
+            "Original soundtrack composed and mixed for Mineplex Games' official announcement video.",
         ),
         year: "2026",
         client: Localized::new("Mineplex Games", "Mineplex Games"),
-        role: Localized::new(
-            "Besteci & Müzik Prodüktörü (Music by Hero)",
-            "Composer & Music Producer (Music by Hero)",
-        ),
+        role: Localized::new("Müzik Prodüktörü (Music by Hero)", "Music Producer (Music by Hero)"),
         tools: &["FL Studio"],
-        tags: &[
-            Localized::new("Orijinal Müzik", "Original Score"),
-            Localized::new("Oyun & Medya Sesi", "Game & Media Audio"),
-            Localized::new("Miks & Mastering", "Mix & Master"),
-        ],
-        featured: true,
         challenge: Localized::new(
-            "7 dakikayı aşan kapsamlı bir anlatıcı (voiceover) ve oyun içi tanıtım videosunda izleyici enerjisini baştan sona canlı tutarken konuşma frekanslarıyla çakışmayan, Mineplex'in yeni dönem ruhunu yansıtan akıcı bir müzik dili kurmak.",
-            "Maintaining energy across a 7+ minute narrated reveal and gameplay showcase while leaving clean vocal headroom and defining a fresh sonic identity for Mineplex's next chapter.",
+            "Yedi dakikanın üzerindeki anlatımlı duyuru videosunda tempoyu korurken konuşma sesinin önüne geçmeyen dengeli bir müzik akışı kurmak.",
+            "Keeping pacing engaging across a seven-minute narrated video while leaving clean space for the voiceover.",
         ),
         solution: Localized::new(
-            "Anlatımın temposuna ve bölüm geçişlerine (Clans, Ranks, Progression, Communities) göre dinamik olarak nefes alan çok katmanlı aranjman, temiz orta-frekans miks dengesi ve yayın standardında mastering ile kurguya birebir oturan bir prodüksiyon üretildi.",
-            "Built a dynamic multi-section arrangement tailored to segment transitions (Clans, Ranks, Progression, Communities), mixed with disciplined midrange clarity for voiceover and finished with a broadcast-ready master.",
+            "Videodaki bölüm geçişlerine göre dinamik olarak açılıp sakinleşen aranjman hazırlandı; orta frekanslar konuşmaya alan bırakacak şekilde mikslendi.",
+            "Arranged section-aware transitions that follow the edit, mixed with midrange headroom for narration.",
         ),
         deliverables: &[
-            Localized::new(
-                "Resmi Duyuru Videosu Orijinal Müziği (07:41)",
-                "Official Reveal Video Original Score (07:41)",
-            ),
-            Localized::new(
-                "Voiceover Uyumlu Miks & Yayın Masterı",
-                "Voiceover-Safe Mix & Broadcast Master",
-            ),
-            Localized::new(
-                "Bölüm Geçişlerine Uyarlı Dinamik Aranjman",
-                "Section-Synced Dynamic Arrangement",
-            ),
-        ],
-        metrics: &[
-            ProjectMetric {
-                label: Localized::new("Video Süresi", "Runtime"),
-                value: "07:41",
-            },
-            ProjectMetric {
-                label: Localized::new("Kredi", "Credit"),
-                value: "Music",
-            },
-            ProjectMetric {
-                label: Localized::new("Platform", "Platform"),
-                value: "YouTube",
-            },
+            Localized::new("Orijinal müzik prodüksiyonu (07:41)", "Original score production (07:41)"),
+            Localized::new("Anlatıcı uyumlu miks ve master", "Voiceover-safe mix and master"),
         ],
         process_steps: &[
             ProjectProcessStep {
-                title: Localized::new(
-                    "Kurgu & Anlatım Temposu Analizi",
-                    "Edit & Narrative Pacing Analysis",
-                ),
+                title: Localized::new("Kurgu ve tempo", "Pacing & structure"),
                 description: Localized::new(
-                    "Video akışı ve duyuru başlıkları haritalanarak yükseliş, geçiş ve nefes alma noktaları zaman çizelgesine göre planlandı.",
-                    "Mapped the video structure and reveal chapters to align harmonic lifts, transitions, and breathing room with the edit.",
+                    "Video bölümleri incelenerek geçiş ve yükseliş noktaları zaman çizelgesine göre belirlendi.",
+                    "Mapped video chapters to align musical transitions and energy shifts with the edit.",
                 ),
             },
             ProjectProcessStep {
-                title: Localized::new(
-                    "Beste, Armoni & Ses Paleti",
-                    "Composition, Harmony & Sonic Palette",
-                ),
+                title: Localized::new("Beste ve aranjman", "Composition & arrangement"),
                 description: Localized::new(
-                    "Mineplex topluluğuna tanıdık sıcaklıkta, aynı zamanda modern ve enerjik bir atmosfer sunan synth ve ritmik katmanlar bestelendi.",
-                    "Composed modern, upbeat synth and rhythmic layers balancing community nostalgia with a crisp, forward-looking tone.",
+                    "FL Studio üzerinde synth ve ritmik katmanlarla videonun tonuna uygun müzik oluşturuldu.",
+                    "Composed synth and rhythmic layers in FL Studio tailored to the reveal's tone.",
                 ),
             },
             ProjectProcessStep {
-                title: Localized::new(
-                    "Anlatıcı Odaklı Miks & Mastering",
-                    "Voiceover-Safe Mixing & Mastering",
-                ),
+                title: Localized::new("Miks ve master", "Mix & master"),
                 description: Localized::new(
-                    "Konuşma netliğini öne çıkaran frekans dengelemesi ve YouTube ses yüksekliği (LUFS) hedeflerine uygun son mastering tamamlandı.",
-                    "Sculpted vocal-pocket EQ balance so narration stays effortless to follow, finalized to YouTube loudness standards.",
+                    "Konuşma netliğini koruyan frekans dengesi ve YouTube yayın seviyesine uygun final master tamamlandı.",
+                    "Balanced EQ around the vocal range and finished the master for YouTube playback.",
                 ),
             },
         ],
@@ -681,188 +453,73 @@ pub const PROJECTS: &[Project] = &[
             video_id: "vLPadeEIoPA",
             url: "https://www.youtube.com/watch?v=vLPadeEIoPA&t=3s",
             start_seconds: 3,
-            duration_formatted: "07:41",
             channel: "Mineplex Games",
             credit_role: Localized::new(
-                "Müzik Prodüksiyonu: Hero · Mineplex Games Resmi Kanalı",
-                "Music by Hero · Mineplex Games Official Channel",
+                "Müzik: Hero · Mineplex Games",
+                "Music by Hero · Mineplex Games",
             ),
         }),
     },
 ];
 
-pub const SKILL_GROUPS: &[SkillGroup] = &[
-    SkillGroup {
-        id: "ui-ux",
-        discipline: Discipline::UiUx,
-        code: "01 / UI·UX",
-        title: Localized::new("UI/UX & Dijital Ürün", "UI/UX & Digital Product"),
-        subtitle: Localized::new(
-            "Etkileşim Mimarisi · Tasarım Sistemleri · Prototipleme",
-            "Interaction Architecture · Design Systems · Prototyping",
-        ),
+pub const DISCIPLINES: &[DisciplineItem] = &[
+    DisciplineItem {
+        title: Localized::new("UI/UX & Tasarım Sistemleri", "UI/UX & Design Systems"),
         description: Localized::new(
-            "Araştırmadan piksel hassasiyetinde üretime hazır arayüzlere kadar yüksek etkileşimli web ve mobil ürün deneyimleri ile ölçeklenebilir tasarım sistemleri kurguluyorum.",
-            "Designing high-craft web and mobile product experiences—from user flows to pixel-precise, scalable design systems in Figma.",
+            "Web ve mobil ürünler için arayüz tasarımı, akış kurgusu ve Figma bileşen sistemleri.",
+            "Interface design, user flows, and structured Figma component systems for web and mobile products.",
         ),
-        tools: &[SkillTool {
-            name: "Figma",
-            level: 95,
-            note: Localized::new(
-                "Arayüz Tasarımı, Tasarım Sistemleri & Prototipleme",
-                "Interface Design, Design Systems & Prototyping",
-            ),
-        }],
-        highlights: &[
-            Localized::new("Modüler Tasarım Sistemleri", "Modular Design Systems"),
-            Localized::new("Kullanıcı Deneyimi (UX)", "User Experience (UX)"),
-            Localized::new("Etkileşimli Prototipleme", "Interactive Prototyping"),
-        ],
+        tools: &["Figma"],
     },
-    SkillGroup {
-        id: "graphic",
-        discipline: Discipline::Graphic,
-        code: "02 / VISUAL",
-        title: Localized::new("Grafik & Görsel Yönetmenlik", "Graphic & Art Direction"),
-        subtitle: Localized::new(
-            "Marka Kimliği · Tipografi · Görsel Yönetmenlik",
-            "Brand Identity · Typography · Visual Direction",
-        ),
+    DisciplineItem {
+        title: Localized::new("Grafik & Görsel Yönetim", "Graphic & Visual Direction"),
         description: Localized::new(
-            "Markalar için akılda kalıcı kimlik sistemleri, editoryal düzenler, afişler ve güçlü görsel dünyalar kurguluyorum.",
-            "Crafting memorable visual identities, editorial layouts, campaign visuals, and cohesive brand direction.",
+            "Marka kimliği, dijital kampanya görselleri, tipografi ve post-prodüksiyon.",
+            "Brand identity, digital campaign visuals, typography, and photo post-production.",
         ),
-        tools: &[
-            SkillTool {
-                name: "Figma",
-                level: 100,
-                note: Localized::new(
-                    "Görsel Sistemler, Sosyal Medya & Dijital Kompozisyon",
-                    "Visual Systems, Social Assets & Digital Layouts",
-                ),
-            },
-            SkillTool {
-                name: "Photoshop",
-                level: 100,
-                note: Localized::new(
-                    "Fotoğraf Manipülasyonu, Key Visual & Post-Prodüksiyon",
-                    "Photo Manipulation, Key Visuals & Post-Production",
-                ),
-            },
-        ],
-        highlights: &[
-            Localized::new("Marka Kimliği", "Brand Identity"),
-            Localized::new("Görsel Yönetmenlik", "Art Direction"),
-            Localized::new("Tipografi & Kompozisyon", "Typography & Composition"),
-        ],
+        tools: &["Figma", "Photoshop"],
     },
-    SkillGroup {
-        id: "production",
-        discipline: Discipline::Production,
-        code: "03 / AUDIO",
-        title: Localized::new("Prodüksiyon & Ses Tasarımı", "Production & Sound Design"),
-        subtitle: Localized::new(
-            "Müzik Prodüksiyonu · Ses Tasarımı · Miks & Mastering",
-            "Music Production · Sound Design · Mix & Master",
-        ),
+    DisciplineItem {
+        title: Localized::new("Müzik & Ses Prodüksiyonu", "Music & Audio Production"),
         description: Localized::new(
-            "Orijinal bestelerden oyun ve dijital medya projeleri için atmosferik ses tasarımlarına kadar prodüksiyon, aranjman ve miksaj süreçlerini üstleniyorum.",
-            "Producing original scores, arrangements, sound design, and polished mixes tailored for games, brands, and digital media.",
+            "Oyun, video ve dijital içerikler için orijinal beste, aranjman, miks ve mastering.",
+            "Original composition, arrangement, mixing, and mastering for games, video, and digital media.",
         ),
-        tools: &[SkillTool {
-            name: "FL Studio",
-            level: 90,
-            note: Localized::new(
-                "Beste, Aranjman, Ses Tasarımı & Miks/Mastering",
-                "Composition, Arrangement, Sound Design & Mix/Master",
-            ),
-        }],
-        highlights: &[
-            Localized::new("Orijinal Beste & Aranjman", "Original Scores & Arrangement"),
-            Localized::new("Ses Tasarımı", "Sound Design"),
-            Localized::new("Miks & Mastering", "Mix & Mastering"),
-        ],
+        tools: &["FL Studio"],
     },
 ];
 
-pub const METHODOLOGY_STEPS: &[MethodologyStep] = &[
-    MethodologyStep {
-        number: "01",
-        title: Localized::new("Keşif & Konsept", "Discovery & Concept"),
-        subtitle: Localized::new("Anlamı ve duyguyu netleştirme", "Clarifying intent and emotion"),
+pub const CORE_TOOLS: &[&str] = &["Figma", "Photoshop", "FL Studio"];
+
+pub const WORKING_PRINCIPLES: &[WorkingPrinciple] = &[
+    WorkingPrinciple {
+        title: Localized::new("Kapsam ve araştırma", "Scope & context"),
         description: Localized::new(
-            "Projenin hedef kitlesini, marka sesini ve teknik sınırlarını derinlemesine analiz ederek görsel ve işitsel yönü tek bir yaratıcı eksende toplarım.",
-            "Analyzing audience behavior, brand voice, and technical scope to align visual and sonic direction around one clear creative thesis.",
+            "Tasarım veya müziğe geçmeden önce projenin amacını, hedef kitlesini ve teknik sınırlarını netleştiririm.",
+            "Clarifying goals, audience, and constraints before starting visual or audio work.",
         ),
-        disciplines: &[Discipline::UiUx, Discipline::Graphic, Discipline::Production],
     },
-    MethodologyStep {
-        number: "02",
-        title: Localized::new("Görsel & Sistem Mimarisi", "Visual & System Architecture"),
-        subtitle: Localized::new("Tipografi, ışık ve bileşen düzeni", "Typography, light, and components"),
+    WorkingPrinciple {
+        title: Localized::new("Yapı ve hiyerarşi", "Structure & hierarchy"),
         description: Localized::new(
-            "Güçlü bir ızgara sistemi, rafine renk paleti ve ölçeklenebilir arayüz bileşenleriyle hem estetik hem sürdürülebilir tasarım dilini kurarım.",
-            "Building enduring design languages with disciplined grids, optical material hierarchy, and scalable interface components.",
+            "Görsel kalabalık yerine net tipografi, oran ve düzenli bileşenlerle sürdürülebilir bir yapı kurarım.",
+            "Building clear typography, proportions, and maintainable systems instead of decorative noise.",
         ),
-        disciplines: &[Discipline::Graphic, Discipline::UiUx],
     },
-    MethodologyStep {
-        number: "03",
-        title: Localized::new("Hareket & Ses Katmanı", "Motion & Sonic Layer"),
-        subtitle: Localized::new("Ürüne ritim ve derinlik kazandırma", "Giving experiences rhythm and depth"),
+    WorkingPrinciple {
+        title: Localized::new("Temiz teslimat", "Clean handoff"),
         description: Localized::new(
-            "Akıcı etkileşim prototipleri ve atmosferi tamamlayan özgün ses tasarımıyla dijital deneyimi canlandırırım.",
-            "Bringing static work alive through fluid interactive prototypes and bespoke soundscapes.",
+            "Düzenli Figma dosyaları, üretime hazır görseller veya yayına hazır ses master'larıyla süreci tamamlarım.",
+            "Delivering organized Figma files, production-ready visuals, or final audio masters.",
         ),
-        disciplines: &[Discipline::UiUx, Discipline::Production],
-    },
-    MethodologyStep {
-        number: "04",
-        title: Localized::new("Rafine Teslimat", "Refined Delivery"),
-        subtitle: Localized::new("Üretime hazır mükemmeliyet", "Production-ready precision"),
-        description: Localized::new(
-            "Düzenli Figma tasarım sistemleri, baskıya ve dijitale hazır grafik dosyaları veya mastering'i tamamlanmış ses stem'leriyle eksiksiz teslimat sağlarım.",
-            "Delivering organized Figma design systems, production-ready artwork, or mastered 24-bit audio stems built to perform in the real world.",
-        ),
-        disciplines: &[Discipline::UiUx, Discipline::Graphic, Discipline::Production],
     },
 ];
 
 pub const SOCIAL_LINKS: &[SocialLink] = &[
-    SocialLink {
-        id: SocialPlatform::Behance,
-        name: "Behance",
-        url: "https://behance.net",
-        category: Localized::new("Görsel & Marka", "Brand & Visual"),
-    },
-    SocialLink {
-        id: SocialPlatform::Dribbble,
-        name: "Dribbble",
-        url: "https://dribbble.com",
-        category: Localized::new("UI/UX & Hareket", "UI/UX & Motion"),
-    },
-    SocialLink {
-        id: SocialPlatform::SoundCloud,
-        name: "SoundCloud",
-        url: "https://soundcloud.com",
-        category: Localized::new("Demolar & Setler", "Demos & Sets"),
-    },
-    SocialLink {
-        id: SocialPlatform::Spotify,
-        name: "Spotify",
-        url: "https://open.spotify.com",
-        category: Localized::new("Yayınlanan Parçalar", "Released Tracks"),
-    },
-    SocialLink {
-        id: SocialPlatform::LinkedIn,
-        name: "LinkedIn",
-        url: "https://linkedin.com",
-        category: Localized::new("Profesyonel Ağ", "Professional Network"),
-    },
-    SocialLink {
-        id: SocialPlatform::GitHub,
-        name: "GitHub",
-        url: "https://github.com/heroartz",
-        category: Localized::new("Projeler & Kod", "Projects & Code"),
-    },
+    SocialLink { name: "Behance", url: "https://behance.net" },
+    SocialLink { name: "Dribbble", url: "https://dribbble.com" },
+    SocialLink { name: "SoundCloud", url: "https://soundcloud.com" },
+    SocialLink { name: "Spotify", url: "https://open.spotify.com" },
+    SocialLink { name: "LinkedIn", url: "https://linkedin.com" },
+    SocialLink { name: "GitHub", url: "https://github.com/heroartz" },
 ];
