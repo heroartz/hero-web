@@ -11,16 +11,7 @@ export type DisciplineCategory = "ui-ux" | "graphic" | "production";
 
 export type FilterCategory = "all" | DisciplineCategory;
 
-export type VisualArtworkVariant =
-  | "aether-os"
-  | "veloce-fintech"
-  | "kinetik-daw"
-  | "monolith-biennale"
-  | "solstice-botanicals"
-  | "nocturne-festival"
-  | "subterranean-glass"
-  | "neon-pulse"
-  | "velvet-horizon";
+export type VisualArtworkVariant = "nodesty" | "mineplex-ost";
 
 export interface ProjectMetric {
   label: LocalizedText;
@@ -84,10 +75,20 @@ export interface VisualProject extends BasePortfolioProject {
   liveUrl?: string;
 }
 
+export interface YouTubeMedia {
+  videoId: string;
+  url: string;
+  startSeconds?: number;
+  durationFormatted: string;
+  channel: string;
+  creditRole: LocalizedText;
+}
+
 export interface AudioProject extends BasePortfolioProject {
   kind: "audio";
   category: "production";
-  audio: AudioTrackData;
+  audio?: AudioTrackData;
+  youtube?: YouTubeMedia;
 }
 
 export type PortfolioProject = VisualProject | AudioProject;

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Layers, Palette } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Layers, Palette } from "lucide-react";
 import { PROJECTS } from "@/data/projects";
 import type {
   FilterCategory,
@@ -111,15 +111,29 @@ function VisualProjectCard({
           </p>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
-          {project.tools.slice(0, 4).map((tool) => (
-            <span
-              key={tool}
-              className="rounded-md border border-border bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {project.tools.slice(0, 4).map((tool) => (
+              <span
+                key={tool}
+                className="rounded-md border border-border bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+              >
+                {tool}
+              </span>
+            ))}
+          </div>
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] font-medium text-foreground transition-colors hover:border-border-strong hover:text-brand"
             >
-              {tool}
-            </span>
-          ))}
+              <span>{project.liveUrl.replace(/^https?:\/\//, "")}</span>
+              <ExternalLink className="size-3" />
+            </a>
+          )}
         </div>
       </div>
     </motion.article>
@@ -138,8 +152,9 @@ export function PortfolioSection() {
     () => false
   );
 
-  const tabOptions = useMemo(
-    () => [
+  const tabOptions = useMemo(() => {
+    const present = new Set(PROJECTS.map((p) => p.category));
+    const allOptions = [
       { value: "all" as const, label: dict.portfolio.filters.all },
       { value: "ui-ux" as const, label: dict.portfolio.filters["ui-ux"] },
       { value: "graphic" as const, label: dict.portfolio.filters.graphic },
@@ -147,9 +162,11 @@ export function PortfolioSection() {
         value: "production" as const,
         label: dict.portfolio.filters.production,
       },
-    ],
-    [dict.portfolio.filters]
-  );
+    ];
+    return allOptions.filter(
+      (opt) => opt.value === "all" || present.has(opt.value)
+    );
+  }, [dict.portfolio.filters]);
 
   const filteredProjects = useMemo(() => {
     if (activeFilter === "all") return PROJECTS;
@@ -207,7 +224,11 @@ export function PortfolioSection() {
         {/* Project Grid */}
         <motion.div
           layout
-          className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+          className={`mt-10 grid grid-cols-1 gap-5 ${
+            filteredProjects.length <= 2
+              ? "md:grid-cols-2"
+              : "md:grid-cols-2 lg:grid-cols-3"
+          }`}
         >
           <AnimatePresence mode="popLayout">
             {filteredProjects.map((project) =>

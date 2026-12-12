@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  ExternalLink,
   Pause,
   Play,
   Volume2,
@@ -34,7 +35,7 @@ function formatSeconds(sec: number): string {
 
 function CaseStudyAudioBar({ project }: { project: AudioProject }) {
   const { dict, t } = useLanguage();
-  const { audio } = project;
+  const audio = project.audio!;
   const [snap, setSnap] = useState<PlaybackSnapshot>(() =>
     audioEngine.getSnapshot()
   );
@@ -348,8 +349,8 @@ export function ProjectModal({
                   {t(project.summary)}
                 </p>
 
-                {/* Minimal Editorial Tags */}
-                <div className="mt-6 flex flex-wrap gap-2">
+                {/* Minimal Editorial Tags + External Link */}
+                <div className="mt-6 flex flex-wrap items-center gap-2">
                   {project.tags.map((tag) => (
                     <span
                       key={tag.en}
@@ -358,6 +359,34 @@ export function ProjectModal({
                       #{t(tag)}
                     </span>
                   ))}
+
+                  {project.kind === "visual" && project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-foreground bg-foreground px-3 py-1 text-xs font-semibold text-background transition-opacity hover:opacity-90"
+                    >
+                      <span>
+                        {isTr ? "Siteyi Ziyaret Et" : "Visit Live Site"}
+                      </span>
+                      <ExternalLink className="size-3.5" />
+                    </a>
+                  )}
+
+                  {project.kind === "audio" && project.youtube && (
+                    <a
+                      href={project.youtube.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-foreground bg-foreground px-3 py-1 text-xs font-semibold text-background transition-opacity hover:opacity-90"
+                    >
+                      <span>
+                        {isTr ? "YouTube'da İzle" : "Watch on YouTube"}
+                      </span>
+                      <ExternalLink className="size-3.5" />
+                    </a>
+                  )}
                 </div>
               </div>
 
@@ -411,12 +440,64 @@ export function ProjectModal({
                   <span className="hidden sm:inline">{project.slug}</span>
                 </div>
 
-                <div className="relative h-[260px] w-full overflow-hidden sm:h-[380px]">
-                  <ProjectArtwork variant={project.artworkVariant} />
-                </div>
+                {project.kind === "audio" && project.youtube ? (
+                  <>
+                    <div className="relative aspect-video w-full overflow-hidden bg-black">
+                      <iframe
+                        src={`https://www.youtube-nocookie.com/embed/${project.youtube.videoId}?start=${project.youtube.startSeconds ?? 0}&rel=0`}
+                        title={t(project.title)}
+                        className="h-full w-full border-0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rail bg-surface px-5 py-3.5 text-xs sm:px-12">
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        {t(project.youtube.creditRole)}
+                      </span>
+                      <a
+                        href={project.youtube.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-foreground transition-colors hover:text-brand"
+                      >
+                        <span>
+                          {isTr ? "YouTube'da Aç" : "Open on YouTube"}
+                        </span>
+                        <ExternalLink className="size-3.5" />
+                      </a>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="relative h-[260px] w-full overflow-hidden sm:h-[380px]">
+                      <ProjectArtwork variant={project.artworkVariant} />
+                    </div>
 
-                {project.kind === "audio" && (
-                  <CaseStudyAudioBar project={project} />
+                    {project.kind === "audio" && project.audio && (
+                      <CaseStudyAudioBar project={project} />
+                    )}
+
+                    {project.kind === "visual" && project.liveUrl && (
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rail bg-surface px-5 py-3.5 text-xs sm:px-12">
+                        <span className="font-mono text-[11px] text-muted-foreground">
+                          {project.liveUrl}
+                        </span>
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-foreground transition-colors hover:text-brand"
+                        >
+                          <span>
+                            {isTr ? "Canlı Siteyi Aç" : "Open Live Site"}
+                          </span>
+                          <ExternalLink className="size-3.5" />
+                        </a>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
 
