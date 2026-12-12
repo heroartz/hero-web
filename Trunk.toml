@@ -4,7 +4,7 @@ dist = "dist"
 public_url = "/"
 
 [watch]
-ignore = ["dist", "target", "node_modules", "styles/output.css"]
+ignore = ["dist", "target", "node_modules", "styles/output.css", "public/glass-runtime.js"]
 
 [serve]
 port = 3000
@@ -13,11 +13,4 @@ open = false
 [[hooks]]
 stage = "pre_build"
 command = "node"
-command_arguments = [
-  "./node_modules/@tailwindcss/cli/dist/index.mjs",
-  "-i",
-  "styles/main.css",
-  "-o",
-  "styles/output.css",
-  "--minify",
-]
+command_arguments = ["scripts/build-assets.mjs"]

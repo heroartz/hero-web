@@ -4,6 +4,7 @@ use leptos::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 
 use crate::app::use_app_state;
+use crate::components::glass::{GlassLayer, GlassLens};
 use crate::components::icons::{
     ArrowUpRightIcon, CheckIcon, CopyIcon, MailIcon, RotateCcwIcon, SocialBrandIcon,
 };
@@ -173,8 +174,10 @@ pub fn ContactSection() -> impl IntoView {
                                     <div
                                         role="tablist"
                                         aria-label=move || dict().contact_topic_label
-                                        class="glass-tabs-track inline-flex items-center gap-1 rounded-lg p-1"
+                                        data-glass-host=""
+                                        class="relative isolate inline-flex items-center gap-1 rounded-full bg-black/[0.05] p-1 dark:bg-white/[0.08]"
                                     >
+                                        <GlassLens />
                                         {move || {
                                             dict()
                                                 .contact_topics
@@ -189,13 +192,20 @@ pub fn ContactSection() -> impl IntoView {
                                                             on:click=move |_| topic.set(id)
                                                             class=move || {
                                                                 if topic.get() == id {
-                                                                    "glass-tab-active shrink-0 cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-all"
+                                                                    "relative inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
                                                                 } else {
-                                                                    "shrink-0 cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                                                                    "relative inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
                                                                 }
                                                             }
                                                         >
-                                                            {item.label}
+                                                            <Show when=move || topic.get() == id>
+                                                                <span
+                                                                    aria-hidden="true"
+                                                                    data-glass-highlight=""
+                                                                    class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                                                />
+                                                            </Show>
+                                                            <span class="relative z-20">{item.label}</span>
                                                         </button>
                                                     }
                                                 })
@@ -231,11 +241,13 @@ pub fn ContactSection() -> impl IntoView {
                             <div class="flex flex-wrap items-center gap-4 pt-1">
                                 <button
                                     type="submit"
+                                    data-glass-host=""
                                     disabled=move || {
                                         matches!(status.get(), FormStatus::Submitting | FormStatus::Sent)
                                     }
-                                    class="glass-pill inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[#3291ff] px-6 text-sm font-semibold text-white transition-transform duration-150 hover:scale-[1.02] hover:bg-[#2788f5] disabled:cursor-default disabled:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    class="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#3291ff] px-6 text-[15px] font-semibold whitespace-nowrap select-none text-white outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
+                                    <GlassLayer material="tinted" />
                                     <Show when=move || status.get() == FormStatus::Sent>
                                         <CheckIcon class="size-4" />
                                     </Show>
@@ -286,9 +298,11 @@ pub fn ContactSection() -> impl IntoView {
 
                                 <button
                                     type="button"
+                                    data-glass-host=""
                                     on:click=handle_copy_email
-                                    class="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-muted px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-stage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    class="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-muted px-4 text-[13px] font-semibold whitespace-nowrap select-none text-foreground outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2"
                                 >
+                                    <GlassLayer material="tinted" />
                                     <Show
                                         when=move || copied.get()
                                         fallback=|| view! { <CopyIcon class="size-3.5" /> }

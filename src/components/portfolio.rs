@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 
 use crate::app::use_app_state;
+use crate::components::glass::{GlassBadge, GlassLayer, GlassLens};
 use crate::components::icons::{
     ArrowUpRightIcon, AudioLinesIcon, ExternalLinkIcon, LayersIcon, PaletteIcon, PlayIcon,
 };
@@ -65,9 +66,10 @@ fn ProjectCard(
                         </span>
 
                         {project.featured.then(|| view! {
-                            <span class="glass-pill absolute top-2.5 right-2.5 rounded-full bg-[#3291ff] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white">
-                                {project.year}
-                            </span>
+                            <GlassBadge
+                                text=project.year
+                                class="absolute top-2.5 right-2.5 bg-[#3291ff] text-white"
+                            />
                         })}
 
                         <div
@@ -76,9 +78,11 @@ fn ProjectCard(
                         >
                             <button
                                 type="button"
+                                data-glass-host=""
                                 on:click=move |_| on_select.run(project)
-                                class="glass-pill inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-3.5 text-xs font-semibold text-white transition-transform duration-150 hover:scale-[1.03] hover:bg-black/75"
+                                class="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-black/10 bg-white/60 px-4 text-[13px] font-semibold whitespace-nowrap select-none text-neutral-900 shadow-sm backdrop-blur-md outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
                             >
+                                <GlassLayer material="clear" tint=0.22 />
                                 <span>{move || dict().inspect_case}</span>
                                 <ArrowUpRightIcon class="size-3.5" />
                             </button>
@@ -123,9 +127,10 @@ fn ProjectCard(
                                             <span>{category_label}</span>
                                         </span>
 
-                                        <span class="glass-pill absolute top-2.5 right-2.5 rounded-full bg-[#3291ff] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white">
-                                            {yt.duration_formatted}
-                                        </span>
+                                        <GlassBadge
+                                            text=yt.duration_formatted
+                                            class="absolute top-2.5 right-2.5 bg-[#3291ff] text-white"
+                                        />
 
                                         <div
                                             class="absolute inset-0 flex items-center justify-center"
@@ -157,9 +162,11 @@ fn ProjectCard(
                                         >
                                             <button
                                                 type="button"
+                                                data-glass-host=""
                                                 on:click=move |_| on_select.run(project)
-                                                class="glass-pill inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-3.5 text-xs font-semibold text-white transition-transform duration-150 hover:scale-[1.03] hover:bg-black/75"
+                                                class="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-black/10 bg-white/60 px-4 text-[13px] font-semibold whitespace-nowrap select-none text-neutral-900 shadow-sm backdrop-blur-md outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
                                             >
+                                                <GlassLayer material="clear" tint=0.22 />
                                                 <span>{move || dict().inspect_case}</span>
                                                 <ArrowUpRightIcon class="size-3.5" />
                                             </button>
@@ -312,8 +319,10 @@ pub fn PortfolioSection() -> impl IntoView {
                         <div
                             role="tablist"
                             aria-label=move || dict().portfolio_title
-                            class="glass-tabs-track inline-flex items-center gap-1 rounded-xl p-1"
+                            data-glass-host=""
+                            class="relative isolate inline-flex items-center gap-1 rounded-full bg-black/[0.05] p-1 dark:bg-white/[0.08]"
                         >
+                            <GlassLens />
                             <button
                                 type="button"
                                 role="tab"
@@ -321,13 +330,20 @@ pub fn PortfolioSection() -> impl IntoView {
                                 on:click=move |_| active_filter.set(FilterCategory::All)
                                 class=move || {
                                     if active_filter.get() == FilterCategory::All {
-                                        "glass-tab-active shrink-0 cursor-pointer rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:text-sm"
+                                        "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] sm:h-10 sm:px-4 sm:text-sm dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
                                     } else {
-                                        "shrink-0 cursor-pointer rounded-lg px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
+                                        "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] sm:h-10 sm:px-4 sm:text-sm dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
                                     }
                                 }
                             >
-                                {move || dict().filter_all}
+                                <Show when=move || active_filter.get() == FilterCategory::All>
+                                    <span
+                                        aria-hidden="true"
+                                        data-glass-highlight=""
+                                        class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                    />
+                                </Show>
+                                <span class="relative z-20">{move || dict().filter_all}</span>
                             </button>
 
                             {has_ui_ux.then(|| view! {
@@ -338,13 +354,20 @@ pub fn PortfolioSection() -> impl IntoView {
                                     on:click=move |_| active_filter.set(FilterCategory::UiUx)
                                     class=move || {
                                         if active_filter.get() == FilterCategory::UiUx {
-                                            "glass-tab-active shrink-0 cursor-pointer rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:text-sm"
+                                            "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] sm:h-10 sm:px-4 sm:text-sm dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
                                         } else {
-                                            "shrink-0 cursor-pointer rounded-lg px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
+                                            "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] sm:h-10 sm:px-4 sm:text-sm dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
                                         }
                                     }
                                 >
-                                    {move || dict().filter_ui_ux}
+                                    <Show when=move || active_filter.get() == FilterCategory::UiUx>
+                                        <span
+                                            aria-hidden="true"
+                                            data-glass-highlight=""
+                                            class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                        />
+                                    </Show>
+                                    <span class="relative z-20">{move || dict().filter_ui_ux}</span>
                                 </button>
                             })}
 
@@ -356,13 +379,20 @@ pub fn PortfolioSection() -> impl IntoView {
                                     on:click=move |_| active_filter.set(FilterCategory::Graphic)
                                     class=move || {
                                         if active_filter.get() == FilterCategory::Graphic {
-                                            "glass-tab-active shrink-0 cursor-pointer rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:text-sm"
+                                            "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] sm:h-10 sm:px-4 sm:text-sm dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
                                         } else {
-                                            "shrink-0 cursor-pointer rounded-lg px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
+                                            "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] sm:h-10 sm:px-4 sm:text-sm dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
                                         }
                                     }
                                 >
-                                    {move || dict().filter_graphic}
+                                    <Show when=move || active_filter.get() == FilterCategory::Graphic>
+                                        <span
+                                            aria-hidden="true"
+                                            data-glass-highlight=""
+                                            class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                        />
+                                    </Show>
+                                    <span class="relative z-20">{move || dict().filter_graphic}</span>
                                 </button>
                             })}
 
@@ -374,13 +404,20 @@ pub fn PortfolioSection() -> impl IntoView {
                                     on:click=move |_| active_filter.set(FilterCategory::Production)
                                     class=move || {
                                         if active_filter.get() == FilterCategory::Production {
-                                            "glass-tab-active shrink-0 cursor-pointer rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:text-sm"
+                                            "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] sm:h-10 sm:px-4 sm:text-sm dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
                                         } else {
-                                            "shrink-0 cursor-pointer rounded-lg px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
+                                            "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] sm:h-10 sm:px-4 sm:text-sm dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
                                         }
                                     }
                                 >
-                                    {move || dict().filter_production}
+                                    <Show when=move || active_filter.get() == FilterCategory::Production>
+                                        <span
+                                            aria-hidden="true"
+                                            data-glass-highlight=""
+                                            class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                        />
+                                    </Show>
+                                    <span class="relative z-20">{move || dict().filter_production}</span>
                                 </button>
                             })}
                         </div>

@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 
 use crate::app::use_app_state;
+use crate::components::glass::GlassLayer;
 use crate::components::icons::{CompassIcon, MapPinIcon};
 use crate::data::{dictionary, Discipline, METHODOLOGY_STEPS};
 
@@ -45,8 +46,13 @@ pub fn AboutProcessSection() -> impl IntoView {
                                     style="background-image: linear-gradient(to right, var(--rail) 1px, transparent 1px), linear-gradient(to bottom, var(--rail) 1px, transparent 1px); background-size: 24px 24px;"
                                 />
 
-                                <div class="glass-surface relative flex size-28 items-center justify-center rounded-xl">
-                                    <span class="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight text-foreground">
+                                <div
+                                    data-glass-host=""
+                                    style="box-shadow: 0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08);"
+                                    class="relative flex size-28 items-center justify-center rounded-xl border border-transparent bg-white/35 text-neutral-900 backdrop-blur-[2px] backdrop-saturate-150 dark:border-white/45 dark:bg-[#282828]/35 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+                                >
+                                    <GlassLayer material="clear" preset="card" blur=2.0 tint=0.35 />
+                                    <span class="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight">
                                         {move || dict().brand_monogram}
                                     </span>
                                 </div>

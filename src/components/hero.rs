@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 
 use crate::app::use_app_state;
+use crate::components::glass::{GlassBadge, GlassLayer};
 use crate::components::icons::{
     ArrowDownRightIcon, AudioLinesIcon, LayersIcon, MailIcon, PaletteIcon,
 };
@@ -80,17 +81,21 @@ pub fn HeroSection() -> impl IntoView {
                     >
                         <a
                             href="#projects"
-                            class="glass-pill inline-flex h-12 items-center gap-2 rounded-full bg-[#3291ff] px-6 text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.02] hover:bg-[#2788f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            data-glass-host=""
+                            class="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#3291ff] px-6 text-[15px] font-semibold whitespace-nowrap select-none text-white outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2"
                         >
+                            <GlassLayer material="tinted" />
                             <span>{move || dict().hero_cta_projects}</span>
-                            <ArrowDownRightIcon class="size-4" />
+                            <ArrowDownRightIcon class="size-[18px]" />
                         </a>
 
                         <a
                             href="#contact"
-                            class="glass-surface inline-flex h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold text-foreground transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            data-glass-host=""
+                            class="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white/60 px-6 text-[15px] font-semibold whitespace-nowrap select-none text-neutral-900 shadow-sm backdrop-blur-md outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
                         >
-                            <MailIcon class="size-4" />
+                            <GlassLayer material="clear" tint=0.25 />
+                            <MailIcon class="size-[18px]" />
                             <span>{move || dict().hero_cta_contact}</span>
                         </a>
                     </div>
@@ -118,7 +123,12 @@ pub fn HeroSection() -> impl IntoView {
                                                 style="background-image: linear-gradient(to right, var(--rail) 1px, transparent 1px), linear-gradient(to bottom, var(--rail) 1px, transparent 1px); background-size: 28px 28px;"
                                             />
 
-                                            <div class="glass-surface relative flex h-full min-h-[168px] w-full flex-col justify-between rounded-lg p-5">
+                                            <div
+                                                data-glass-host=""
+                                                style="box-shadow: 0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08);"
+                                                class="relative flex h-full min-h-[168px] w-full flex-col justify-between rounded-lg border border-transparent bg-white/85 p-5 text-neutral-900 backdrop-blur-[3.5px] backdrop-saturate-150 dark:border-white/45 dark:bg-[#282828]/62 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+                                            >
+                                                <GlassLayer material="clear" preset="card" blur=3.5 />
                                                 <div class="flex items-center justify-between gap-2">
                                                     <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] opacity-70">
                                                         {pillar.tag}
@@ -133,19 +143,20 @@ pub fn HeroSection() -> impl IntoView {
                                                 </div>
 
                                                 <div class="mt-5">
-                                                    <h2 class="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-foreground">
+                                                    <h2 class="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight">
                                                         {pillar.title}
                                                     </h2>
-                                                    <p class="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+                                                    <p class="mt-1 text-xs leading-relaxed opacity-75 sm:text-[13px]">
                                                         {pillar.desc}
                                                     </p>
                                                 </div>
                                             </div>
 
                                             {(idx == 1).then(|| view! {
-                                                <span class="glass-pill absolute top-2 right-2 rounded-full bg-[#0b0b0c] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white dark:bg-white dark:text-[#0b0b0c]">
-                                                    "2026"
-                                                </span>
+                                                <GlassBadge
+                                                    text="2026"
+                                                    class="absolute top-2 right-2 bg-[#0b0b0c] text-white dark:bg-white dark:text-[#0b0b0c]"
+                                                />
                                             })}
                                         </div>
                                     }

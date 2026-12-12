@@ -1,6 +1,7 @@
 pub mod about;
 pub mod contact;
 pub mod footer;
+pub mod glass;
 pub mod hero;
 pub mod icons;
 pub mod navbar;

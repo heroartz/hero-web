@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 
 use crate::app::use_app_state;
+use crate::components::glass::{GlassLayer, GlassLens};
 use crate::components::icons::{AudioLinesIcon, LayersIcon, PaletteIcon, SparklesIcon};
 use crate::data::{dictionary, SKILL_GROUPS};
 
@@ -298,7 +299,12 @@ pub fn BentoSkillsSection() -> impl IntoView {
                             style="background-image: linear-gradient(to right, var(--rail) 1px, transparent 1px), linear-gradient(to bottom, var(--rail) 1px, transparent 1px); background-size: 28px 28px;"
                         />
 
-                        <div class="glass-surface relative flex h-full w-full flex-col justify-between rounded-lg p-6 sm:p-7">
+                        <div
+                            data-glass-host=""
+                            style="box-shadow: 0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08);"
+                            class="relative flex h-full w-full flex-col justify-between rounded-lg border border-transparent bg-white/85 p-6 text-neutral-900 backdrop-blur-[4px] backdrop-saturate-150 sm:p-7 dark:border-white/45 dark:bg-[#282828]/62 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+                        >
+                            <GlassLayer material="clear" preset="card" blur=4.0 />
                             <div>
                                 <div class="flex flex-wrap items-center justify-between gap-3">
                                     <span class="inline-flex items-center gap-1.5 rounded-md border border-border bg-background/70 px-2.5 py-1 text-xs font-semibold">
@@ -309,8 +315,10 @@ pub fn BentoSkillsSection() -> impl IntoView {
                                     <div
                                         role="tablist"
                                         aria-label="Discipline metrics"
-                                        class="glass-tabs-track inline-flex items-center rounded-lg p-0.5"
+                                        data-glass-host=""
+                                        class="relative isolate inline-flex items-center gap-1 rounded-full bg-black/[0.05] p-1 dark:bg-white/[0.08]"
                                     >
+                                        <GlassLens />
                                         <button
                                             type="button"
                                             role="tab"
@@ -318,13 +326,20 @@ pub fn BentoSkillsSection() -> impl IntoView {
                                             on:click=move |_| scope.set(MetricScope::All)
                                             class=move || {
                                                 if scope.get() == MetricScope::All {
-                                                    "glass-tab-active cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-all"
+                                                    "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
                                                 } else {
-                                                    "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                                                    "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
                                                 }
                                             }
                                         >
-                                            {move || dict().filter_all}
+                                            <Show when=move || scope.get() == MetricScope::All>
+                                                <span
+                                                    aria-hidden="true"
+                                                    data-glass-highlight=""
+                                                    class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                                />
+                                            </Show>
+                                            <span class="relative z-20">{move || dict().filter_all}</span>
                                         </button>
                                         <button
                                             type="button"
@@ -333,13 +348,20 @@ pub fn BentoSkillsSection() -> impl IntoView {
                                             on:click=move |_| scope.set(MetricScope::UiUx)
                                             class=move || {
                                                 if scope.get() == MetricScope::UiUx {
-                                                    "glass-tab-active cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-all"
+                                                    "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
                                                 } else {
-                                                    "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                                                    "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
                                                 }
                                             }
                                         >
-                                            "UI/UX"
+                                            <Show when=move || scope.get() == MetricScope::UiUx>
+                                                <span
+                                                    aria-hidden="true"
+                                                    data-glass-highlight=""
+                                                    class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                                />
+                                            </Show>
+                                            <span class="relative z-20">"UI/UX"</span>
                                         </button>
                                         <button
                                             type="button"
@@ -348,13 +370,20 @@ pub fn BentoSkillsSection() -> impl IntoView {
                                             on:click=move |_| scope.set(MetricScope::Graphic)
                                             class=move || {
                                                 if scope.get() == MetricScope::Graphic {
-                                                    "glass-tab-active cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-all"
+                                                    "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
                                                 } else {
-                                                    "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                                                    "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
                                                 }
                                             }
                                         >
-                                            "Visual"
+                                            <Show when=move || scope.get() == MetricScope::Graphic>
+                                                <span
+                                                    aria-hidden="true"
+                                                    data-glass-highlight=""
+                                                    class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                                />
+                                            </Show>
+                                            <span class="relative z-20">"Visual"</span>
                                         </button>
                                         <button
                                             type="button"
@@ -363,13 +392,20 @@ pub fn BentoSkillsSection() -> impl IntoView {
                                             on:click=move |_| scope.set(MetricScope::Production)
                                             class=move || {
                                                 if scope.get() == MetricScope::Production {
-                                                    "glass-tab-active cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-all"
+                                                    "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
                                                 } else {
-                                                    "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                                                    "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
                                                 }
                                             }
                                         >
-                                            "Audio"
+                                            <Show when=move || scope.get() == MetricScope::Production>
+                                                <span
+                                                    aria-hidden="true"
+                                                    data-glass-highlight=""
+                                                    class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                                />
+                                            </Show>
+                                            <span class="relative z-20">"Audio"</span>
                                         </button>
                                     </div>
                                 </div>

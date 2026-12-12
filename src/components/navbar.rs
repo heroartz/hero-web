@@ -3,6 +3,7 @@ use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 
 use crate::app::use_app_state;
+use crate::components::glass::GlassLens;
 use crate::components::icons::{MenuIcon, MoonIcon, SunIcon, XIcon};
 use crate::data::{dictionary, Locale, Theme};
 
@@ -109,8 +110,10 @@ pub fn Navbar() -> impl IntoView {
                     <div
                         role="tablist"
                         aria-label="Language"
-                        class="glass-tabs-track inline-flex items-center rounded-lg p-0.5"
+                        data-glass-host=""
+                        class="relative isolate inline-flex items-center gap-1 rounded-full bg-black/[0.05] p-1 dark:bg-white/[0.08]"
                     >
+                        <GlassLens />
                         <button
                             type="button"
                             role="tab"
@@ -118,13 +121,20 @@ pub fn Navbar() -> impl IntoView {
                             on:click=move |_| state.set_locale(Locale::Tr)
                             class=move || {
                                 if state.locale.get() == Locale::Tr {
-                                    "glass-tab-active cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-all"
+                                    "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
                                 } else {
-                                    "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                                    "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
                                 }
                             }
                         >
-                            "TR"
+                            <Show when=move || state.locale.get() == Locale::Tr>
+                                <span
+                                    aria-hidden="true"
+                                    data-glass-highlight=""
+                                    class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                />
+                            </Show>
+                            <span class="relative z-20">"TR"</span>
                         </button>
                         <button
                             type="button"
@@ -133,13 +143,20 @@ pub fn Navbar() -> impl IntoView {
                             on:click=move |_| state.set_locale(Locale::En)
                             class=move || {
                                 if state.locale.get() == Locale::En {
-                                    "glass-tab-active cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-all"
+                                    "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
                                 } else {
-                                    "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                                    "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
                                 }
                             }
                         >
-                            "EN"
+                            <Show when=move || state.locale.get() == Locale::En>
+                                <span
+                                    aria-hidden="true"
+                                    data-glass-highlight=""
+                                    class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                />
+                            </Show>
+                            <span class="relative z-20">"EN"</span>
                         </button>
                     </div>
 
@@ -160,7 +177,10 @@ pub fn Navbar() -> impl IntoView {
                             }
                         }
                         on:click=move |ev: web_sys::MouseEvent| {
-                            state.toggle_theme(ev.client_x() as f64, ev.client_y() as f64);
+                            let ctrl = ev
+                                .current_target()
+                                .and_then(|t| t.dyn_into::<web_sys::HtmlElement>().ok());
+                            state.toggle_theme(ctrl, ev.client_x() as f64, ev.client_y() as f64);
                         }
                         class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >

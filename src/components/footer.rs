@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 
 use crate::app::use_app_state;
+use crate::components::glass::GlassLayer;
 use crate::components::icons::ArrowUpIcon;
 use crate::data::dictionary;
 
@@ -44,8 +45,10 @@ pub fn Footer() -> impl IntoView {
 
                 <a
                     href="#hero"
-                    class="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-muted px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-stage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    data-glass-host=""
+                    class="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-muted px-4 text-[13px] font-semibold whitespace-nowrap select-none text-foreground outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2"
                 >
+                    <GlassLayer material="tinted" />
                     <ArrowUpIcon class="size-3.5" />
                     <span>{move || dict().footer_back_to_top}</span>
                 </a>

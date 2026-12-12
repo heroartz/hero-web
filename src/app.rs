@@ -3,8 +3,8 @@ use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 
 use crate::components::{
-    about::AboutProcessSection, contact::ContactSection, footer::Footer, hero::HeroSection,
-    navbar::Navbar, portfolio::PortfolioSection, skills::BentoSkillsSection,
+    about::AboutProcessSection, contact::ContactSection, footer::Footer, glass::sweep_theme,
+    hero::HeroSection, navbar::Navbar, portfolio::PortfolioSection, skills::BentoSkillsSection,
 };
 use crate::data::{Locale, Theme};
 
@@ -23,13 +23,22 @@ impl AppState {
         apply_locale_to_dom(next);
     }
 
-    pub fn toggle_theme(&self, click_x: f64, click_y: f64) {
+    pub fn toggle_theme(&self, control: Option<web_sys::HtmlElement>, click_x: f64, click_y: f64) {
         let next = match self.theme.get_untracked() {
             Theme::Dark => Theme::Light,
             Theme::Light => Theme::Dark,
         };
         let theme_sig = self.theme;
 
+        // 1. Exact WebGL2 cosine-palette light band sweep from original ThemeContext
+        if sweep_theme(control, next, move || {
+            theme_sig.set(next);
+            apply_theme_to_dom(next);
+        }) {
+            return;
+        }
+
+        // 2. Graceful View Transition fallback when WebGL2 or reduced motion applies
         if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
             if let Some(root) = doc
                 .document_element()
