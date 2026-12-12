@@ -1,6 +1,5 @@
+/target
+/dist
 node_modules
-.next
-out
+styles/output.css
 .env*.local
-*.tsbuildinfo
-next-env.d.ts

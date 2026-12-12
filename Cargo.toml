@@ -1,0 +1,40 @@
+[package]
+name = "hero-web"
+version = "1.0.0"
+edition = "2021"
+description = "Caner Kaya — Multidisciplinary Portfolio built in Rust with Leptos & WebAssembly"
+
+[dependencies]
+console_error_panic_hook = "0.1"
+js-sys = "0.3"
+leptos = { version = "0.7", features = ["csr"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+  "Clipboard",
+  "CssStyleDeclaration",
+  "Document",
+  "DomTokenList",
+  "Element",
+  "Event",
+  "EventTarget",
+  "HtmlElement",
+  "HtmlFormElement",
+  "HtmlInputElement",
+  "HtmlTextAreaElement",
+  "KeyboardEvent",
+  "MediaQueryList",
+  "MouseEvent",
+  "Navigator",
+  "ScrollBehavior",
+  "ScrollToOptions",
+  "Storage",
+  "SubmitEvent",
+  "Window",
+] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

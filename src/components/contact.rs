@@ -1,0 +1,352 @@
+use std::time::Duration;
+
+use leptos::prelude::*;
+use wasm_bindgen_futures::JsFuture;
+
+use crate::app::use_app_state;
+use crate::components::icons::{
+    ArrowUpRightIcon, CheckIcon, CopyIcon, MailIcon, RotateCcwIcon, SocialBrandIcon,
+};
+use crate::data::{dictionary, DIRECT_EMAIL, SOCIAL_LINKS};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FormStatus {
+    Idle,
+    Submitting,
+    Sent,
+    Error,
+}
+
+#[component]
+pub fn ContactSection() -> impl IntoView {
+    let state = use_app_state();
+    let dict = move || dictionary(state.locale.get());
+
+    let name = RwSignal::new(String::new());
+    let email = RwSignal::new(String::new());
+    let topic = RwSignal::new("ui-ux");
+    let message = RwSignal::new(String::new());
+    let status = RwSignal::new(FormStatus::Idle);
+    let copied = RwSignal::new(false);
+
+    let handle_copy_email = move |_| {
+        if let Some(win) = web_sys::window() {
+            let clipboard = win.navigator().clipboard();
+            let promise = clipboard.write_text(DIRECT_EMAIL);
+            wasm_bindgen_futures::spawn_local(async move {
+                if JsFuture::from(promise).await.is_ok() {
+                    copied.set(true);
+                    set_timeout(move || copied.set(false), Duration::from_secs(2));
+                }
+            });
+        }
+    };
+
+    let handle_submit = move |ev: web_sys::SubmitEvent| {
+        ev.prevent_default();
+        let n = name.get();
+        let em = email.get();
+        let msg = message.get();
+        if n.trim().is_empty()
+            || em.trim().is_empty()
+            || !em.contains('@')
+            || msg.trim().is_empty()
+        {
+            status.set(FormStatus::Error);
+            return;
+        }
+        status.set(FormStatus::Submitting);
+        set_timeout(
+            move || {
+                status.set(FormStatus::Sent);
+            },
+            Duration::from_millis(750),
+        );
+    };
+
+    let handle_reset = move |_| {
+        name.set(String::new());
+        email.set(String::new());
+        message.set(String::new());
+        status.set(FormStatus::Idle);
+    };
+
+    view! {
+        <section id="contact" class="scroll-mt-20 border-t border-rail">
+            <div class="relative mx-auto w-[calc(100%-1.5rem)] max-w-[1320px] border-x border-rail px-5 py-20 sm:w-[calc(100%-3rem)] sm:px-10 sm:py-24">
+                <i
+                    aria-hidden="true"
+                    class="rivet"
+                    style="left: -0.5px; top: -0.5px; translate: -50% -50%;"
+                />
+                <i
+                    aria-hidden="true"
+                    class="rivet"
+                    style="right: -0.5px; top: -0.5px; translate: 50% -50%;"
+                />
+
+                <div class="max-w-2xl">
+                    <span class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+                        {move || dict().contact_eyebrow}
+                    </span>
+                    <h2 class="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-[-0.025em] text-foreground sm:text-4xl">
+                        {move || dict().contact_title}
+                    </h2>
+                    <p class="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                        {move || dict().contact_subtitle}
+                    </p>
+                </div>
+
+                <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+                    <div class="relative isolate overflow-hidden rounded-xl border border-border bg-surface p-6 sm:p-8 lg:col-span-7">
+                        <form on:submit=handle_submit class="relative z-10 space-y-5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-foreground">
+                                    {move || dict().contact_form_title}
+                                </h3>
+                                <Show when=move || status.get() == FormStatus::Sent>
+                                    <button
+                                        type="button"
+                                        on:click=handle_reset
+                                        class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                                    >
+                                        <RotateCcwIcon class="size-3.5" />
+                                        <span>{move || dict().contact_send_another}</span>
+                                    </button>
+                                </Show>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div class="flex flex-col gap-1.5">
+                                    <label
+                                        for="contact-name"
+                                        class="text-xs font-semibold text-muted-foreground"
+                                    >
+                                        {move || dict().contact_name_label}
+                                    </label>
+                                    <input
+                                        id="contact-name"
+                                        type="text"
+                                        required=true
+                                        prop:value=move || name.get()
+                                        on:input=move |ev| {
+                                            name.set(event_target_value(&ev));
+                                            if status.get() == FormStatus::Error {
+                                                status.set(FormStatus::Idle);
+                                            }
+                                        }
+                                        placeholder=move || dict().contact_name_placeholder
+                                        class="h-11 w-full rounded-lg border border-border-strong bg-muted/40 px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/25"
+                                    />
+                                </div>
+
+                                <div class="flex flex-col gap-1.5">
+                                    <label
+                                        for="contact-email"
+                                        class="text-xs font-semibold text-muted-foreground"
+                                    >
+                                        {move || dict().contact_email_label}
+                                    </label>
+                                    <input
+                                        id="contact-email"
+                                        type="email"
+                                        required=true
+                                        autocomplete="email"
+                                        prop:value=move || email.get()
+                                        on:input=move |ev| {
+                                            email.set(event_target_value(&ev));
+                                            if status.get() == FormStatus::Error {
+                                                status.set(FormStatus::Idle);
+                                            }
+                                        }
+                                        placeholder=move || dict().contact_email_placeholder
+                                        class="h-11 w-full rounded-lg border border-border-strong bg-muted/40 px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/25"
+                                    />
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-2">
+                                <span class="text-xs font-semibold text-muted-foreground">
+                                    {move || dict().contact_topic_label}
+                                </span>
+                                <div class="no-scrollbar max-w-full overflow-x-auto py-1.5 -my-1.5 sm:overflow-visible">
+                                    <div
+                                        role="tablist"
+                                        aria-label=move || dict().contact_topic_label
+                                        class="glass-tabs-track inline-flex items-center gap-1 rounded-lg p-1"
+                                    >
+                                        {move || {
+                                            dict()
+                                                .contact_topics
+                                                .into_iter()
+                                                .map(|item| {
+                                                    let id = item.id;
+                                                    view! {
+                                                        <button
+                                                            type="button"
+                                                            role="tab"
+                                                            aria-selected=move || topic.get() == id
+                                                            on:click=move |_| topic.set(id)
+                                                            class=move || {
+                                                                if topic.get() == id {
+                                                                    "glass-tab-active shrink-0 cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-all"
+                                                                } else {
+                                                                    "shrink-0 cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                                                                }
+                                                            }
+                                                        >
+                                                            {item.label}
+                                                        </button>
+                                                    }
+                                                })
+                                                .collect_view()
+                                        }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-1.5">
+                                <label
+                                    for="contact-message"
+                                    class="text-xs font-semibold text-muted-foreground"
+                                >
+                                    {move || dict().contact_message_label}
+                                </label>
+                                <textarea
+                                    id="contact-message"
+                                    required=true
+                                    rows="4"
+                                    prop:value=move || message.get()
+                                    on:input=move |ev| {
+                                        message.set(event_target_value(&ev));
+                                        if status.get() == FormStatus::Error {
+                                            status.set(FormStatus::Idle);
+                                        }
+                                    }
+                                    placeholder=move || dict().contact_message_placeholder
+                                    class="w-full resize-none rounded-lg border border-border-strong bg-muted/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/25"
+                                />
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-4 pt-1">
+                                <button
+                                    type="submit"
+                                    disabled=move || {
+                                        matches!(status.get(), FormStatus::Submitting | FormStatus::Sent)
+                                    }
+                                    class="glass-pill inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[#3291ff] px-6 text-sm font-semibold text-white transition-transform duration-150 hover:scale-[1.02] hover:bg-[#2788f5] disabled:cursor-default disabled:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
+                                    <Show when=move || status.get() == FormStatus::Sent>
+                                        <CheckIcon class="size-4" />
+                                    </Show>
+                                    <span>
+                                        {move || match status.get() {
+                                            FormStatus::Idle => dict().contact_submit,
+                                            FormStatus::Submitting => dict().contact_submitting,
+                                            FormStatus::Sent => dict().contact_success_title,
+                                            FormStatus::Error => dict().contact_submit,
+                                        }}
+                                    </span>
+                                </button>
+
+                                <Show when=move || status.get() == FormStatus::Error>
+                                    <p class="text-xs font-medium text-rose-500">
+                                        {move || dict().contact_error_fields}
+                                    </p>
+                                </Show>
+
+                                <Show when=move || status.get() == FormStatus::Sent>
+                                    <p class="max-w-sm text-xs leading-relaxed text-muted-foreground">
+                                        {move || dict().contact_success_body}
+                                    </p>
+                                </Show>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="flex flex-col gap-5 lg:col-span-5">
+                        <div class="rounded-xl border border-border bg-surface p-5 sm:p-6">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex min-w-0 items-center gap-3">
+                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-stage text-brand">
+                                        <MailIcon class="size-4" />
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                            {move || dict().contact_direct_email_label}
+                                        </div>
+                                        <a
+                                            href=format!("mailto:{DIRECT_EMAIL}")
+                                            class="block truncate text-sm font-semibold text-foreground hover:underline sm:text-base"
+                                        >
+                                            {DIRECT_EMAIL}
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    on:click=handle_copy_email
+                                    class="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-muted px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-stage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
+                                    <Show
+                                        when=move || copied.get()
+                                        fallback=|| view! { <CopyIcon class="size-3.5" /> }
+                                    >
+                                        <CheckIcon class="size-3.5 text-emerald-500" />
+                                    </Show>
+                                    <span>
+                                        {move || {
+                                            if copied.get() {
+                                                dict().contact_copied
+                                            } else {
+                                                dict().contact_copy_email
+                                            }
+                                        }}
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 rounded-xl border border-border bg-surface p-5 sm:p-6">
+                            <h3 class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                                {move || dict().contact_socials_title}
+                            </h3>
+
+                            <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                {SOCIAL_LINKS
+                                    .iter()
+                                    .map(|social| {
+                                        view! {
+                                            <a
+                                                href=social.url
+                                                target="_blank"
+                                                rel="noreferrer noopener"
+                                                class="group flex items-center justify-between gap-2.5 rounded-lg border border-border bg-muted/50 p-3.5 transition-colors duration-150 hover:border-border-strong hover:bg-stage"
+                                            >
+                                                <div class="flex min-w-0 items-center gap-3">
+                                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-foreground">
+                                                        <SocialBrandIcon platform=social.id />
+                                                    </span>
+                                                    <div class="min-w-0">
+                                                        <div class="text-sm font-semibold text-foreground">
+                                                            {social.name}
+                                                        </div>
+                                                        <div class="truncate text-[11px] text-muted-foreground">
+                                                            {move || social.category.get(state.locale.get())}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <ArrowUpRightIcon class="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+                                            </a>
+                                        }
+                                    })
+                                    .collect_view()}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+}

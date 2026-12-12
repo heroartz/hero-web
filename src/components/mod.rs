@@ -1,0 +1,9 @@
+pub mod about;
+pub mod contact;
+pub mod footer;
+pub mod hero;
+pub mod icons;
+pub mod navbar;
+pub mod portfolio;
+pub mod project_modal;
+pub mod skills;
