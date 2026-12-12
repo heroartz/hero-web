@@ -58,6 +58,34 @@ pub fn sweep_theme(
     played
 }
 
+/// Triggers the blue WebGL2 Distortion Wave action sweep radiating from `control` (Contact Send button).
+pub fn sweep_action(
+    control: Option<web_sys::HtmlElement>,
+    delay_ms: u32,
+    on_change: impl FnOnce() + 'static,
+) {
+    if let Some(rt) = get_runtime() {
+        if let Ok(fn_val) = js_sys::Reflect::get(&rt, &"sweepAction".into()) {
+            if let Some(func) = fn_val.dyn_ref::<js_sys::Function>() {
+                let ctrl_arg = match control {
+                    Some(el) => el.into(),
+                    None => JsValue::NULL,
+                };
+                let cb = Closure::once(on_change);
+                let _ = func.call3(
+                    &rt,
+                    &ctrl_arg,
+                    &JsValue::from_f64(f64::from(delay_ms)),
+                    cb.as_ref().unchecked_ref(),
+                );
+                cb.forget();
+                return;
+            }
+        }
+    }
+    set_timeout(on_change, std::time::Duration::from_millis(u64::from(delay_ms)));
+}
+
 /// Real WebGL2 Liquid Glass surface mounted as the first child of any `data-glass-host=""` element.
 #[component]
 pub fn GlassLayer(

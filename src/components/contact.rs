@@ -1,12 +1,13 @@
 use std::time::Duration;
 
+use leptos::html;
 use leptos::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 
 use crate::app::use_app_state;
-use crate::components::glass::{GlassLayer, GlassLens};
+use crate::components::glass::{sweep_action, GlassLayer, GlassLens};
 use crate::components::icons::{
-    ArrowUpRightIcon, CheckIcon, CopyIcon, MailIcon, RotateCcwIcon, SocialBrandIcon,
+    ArrowRightIcon, ArrowUpRightIcon, CheckIcon, CopyIcon, MailIcon, RotateCcwIcon, SocialBrandIcon,
 };
 use crate::data::{dictionary, DIRECT_EMAIL, SOCIAL_LINKS};
 
@@ -28,7 +29,10 @@ pub fn ContactSection() -> impl IntoView {
     let topic = RwSignal::new("ui-ux");
     let message = RwSignal::new(String::new());
     let status = RwSignal::new(FormStatus::Idle);
+    let touched = RwSignal::new(false);
+    let landed = RwSignal::new(0_u32);
     let copied = RwSignal::new(false);
+    let submit_btn_ref = NodeRef::<html::Button>::new();
 
     let handle_copy_email = move |_| {
         if let Some(win) = web_sys::window() {
@@ -45,6 +49,10 @@ pub fn ContactSection() -> impl IntoView {
 
     let handle_submit = move |ev: web_sys::SubmitEvent| {
         ev.prevent_default();
+        if matches!(status.get(), FormStatus::Submitting | FormStatus::Sent) {
+            return;
+        }
+        touched.set(true);
         let n = name.get();
         let em = email.get();
         let msg = message.get();
@@ -57,12 +65,11 @@ pub fn ContactSection() -> impl IntoView {
             return;
         }
         status.set(FormStatus::Submitting);
-        set_timeout(
-            move || {
-                status.set(FormStatus::Sent);
-            },
-            Duration::from_millis(750),
-        );
+        let btn_el: Option<web_sys::HtmlElement> = submit_btn_ref.get().map(Into::into);
+        sweep_action(btn_el, 900, move || {
+            status.set(FormStatus::Sent);
+            landed.update(|v| *v += 1);
+        });
     };
 
     let handle_reset = move |_| {
@@ -240,32 +247,141 @@ pub fn ContactSection() -> impl IntoView {
 
                             <div class="flex flex-wrap items-center gap-4 pt-1">
                                 <button
+                                    node_ref=submit_btn_ref
                                     type="submit"
                                     data-glass-host=""
-                                    disabled=move || {
+                                    data-glass-tempo="quick"
+                                    data-glass-droplet=move || {
+                                        if matches!(status.get(), FormStatus::Idle | FormStatus::Error) {
+                                            "apart"
+                                        } else {
+                                            "merged"
+                                        }
+                                    }
+                                    data-glass-pulse=move || landed.get().to_string()
+                                    aria-busy=move || status.get() == FormStatus::Submitting
+                                    aria-disabled=move || {
                                         matches!(status.get(), FormStatus::Submitting | FormStatus::Sent)
                                     }
-                                    class="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#3291ff] px-6 text-[15px] font-semibold whitespace-nowrap select-none text-white outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+                                    style="padding-right: 42px;"
+                                    class="inline-flex h-12 shrink-0 cursor-pointer items-center rounded-full bg-[#3291ff] pl-6 text-[15px] font-semibold whitespace-nowrap select-none text-white outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 aria-disabled:cursor-default"
                                 >
                                     <GlassLayer material="tinted" />
-                                    <Show when=move || status.get() == FormStatus::Sent>
-                                        <CheckIcon class="size-4" />
+                                    <span
+                                        class="relative -m-4 box-content inline-flex overflow-hidden p-4"
+                                        style="scale: var(--glass-bend, 1); mask-image: linear-gradient(to right, transparent, #000 8px, #000 calc(100% - 8px), transparent), linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent); mask-composite: intersect; -webkit-mask-image: linear-gradient(to right, transparent, #000 8px, #000 calc(100% - 8px), transparent), linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent); -webkit-mask-composite: source-in;"
+                                    >
+                                        {move || {
+                                            let current = status.get();
+                                            let d = dict();
+                                            let text = match current {
+                                                FormStatus::Idle => d.contact_submit,
+                                                FormStatus::Submitting => d.contact_submitting,
+                                                FormStatus::Sent => d.contact_success_title,
+                                                FormStatus::Error => d.contact_error_fields,
+                                            };
+                                            let animate = touched.get();
+                                            view! {
+                                                <span>
+                                                    {text
+                                                        .chars()
+                                                        .enumerate()
+                                                        .map(|(i, ch)| {
+                                                            let style = format!("--glass-c: {i};");
+                                                            view! {
+                                                                <span
+                                                                    data-glass-letter=animate.then_some("")
+                                                                    style=style
+                                                                >
+                                                                    {ch}
+                                                                </span>
+                                                            }
+                                                        })
+                                                        .collect_view()}
+                                                </span>
+                                            }
+                                        }}
+                                    </span>
+
+                                    <span
+                                        aria-hidden="true"
+                                        class="shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
+                                        style=move || {
+                                            if matches!(status.get(), FormStatus::Idle | FormStatus::Error) {
+                                                "width: 36px;"
+                                            } else {
+                                                "width: 0px;"
+                                            }
+                                        }
+                                    />
+
+                                    <Show when=move || matches!(status.get(), FormStatus::Idle | FormStatus::Error)>
+                                        <span
+                                            aria-hidden="true"
+                                            data-glass-fallback=""
+                                            class="pointer-events-none absolute inset-y-2 w-px bg-current opacity-20"
+                                            style="right: 48px;"
+                                        />
                                     </Show>
-                                    <span>
-                                        {move || match status.get() {
-                                            FormStatus::Idle => dict().contact_submit,
-                                            FormStatus::Submitting => dict().contact_submitting,
-                                            FormStatus::Sent => dict().contact_success_title,
-                                            FormStatus::Error => dict().contact_submit,
+
+                                    <span
+                                        aria-hidden="true"
+                                        data-glass-drop=""
+                                        class="pointer-events-none absolute top-0 right-0 flex size-12 items-center justify-center transition-[translate] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none [&_svg]:size-[18px] [&_svg]:shrink-0"
+                                        style=move || {
+                                            if matches!(status.get(), FormStatus::Idle | FormStatus::Error) {
+                                                "scale: var(--glass-bend, 1);"
+                                            } else {
+                                                "scale: var(--glass-bend, 1); translate: -3px;"
+                                            }
+                                        }
+                                    >
+                                        {move || {
+                                            let animate = touched.get();
+                                            match status.get() {
+                                                FormStatus::Submitting => view! {
+                                                    <span class="flex" data-glass-in=animate.then_some("")>
+                                                        <svg
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            stroke-width="2.5"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            aria-hidden="true"
+                                                            data-glass-spin=""
+                                                        >
+                                                            <path d="M21 12a9 9 0 1 1-6.22-8.56" />
+                                                        </svg>
+                                                    </span>
+                                                }
+                                                .into_any(),
+                                                FormStatus::Sent => view! {
+                                                    <span class="flex" data-glass-in=animate.then_some("")>
+                                                        <svg
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            stroke-width="2.5"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            aria-hidden="true"
+                                                        >
+                                                            <path data-glass-draw="" d="M4.5 12.75l6 6 9-13.5" />
+                                                        </svg>
+                                                    </span>
+                                                }
+                                                .into_any(),
+                                                FormStatus::Idle | FormStatus::Error => view! {
+                                                    <span class="flex" data-glass-in=animate.then_some("")>
+                                                        <ArrowRightIcon class="size-[18px]" />
+                                                    </span>
+                                                }
+                                                .into_any(),
+                                            }
                                         }}
                                     </span>
                                 </button>
-
-                                <Show when=move || status.get() == FormStatus::Error>
-                                    <p class="text-xs font-medium text-rose-500">
-                                        {move || dict().contact_error_fields}
-                                    </p>
-                                </Show>
 
                                 <Show when=move || status.get() == FormStatus::Sent>
                                     <p class="max-w-sm text-xs leading-relaxed text-muted-foreground">

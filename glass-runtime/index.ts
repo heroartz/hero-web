@@ -10,6 +10,7 @@ import {
   lerp,
   mixRgb,
   rgbCss,
+  smooth,
   stepSpring,
   surfaceColorOf,
   type GlassView,
@@ -86,6 +87,11 @@ const PRESS_SCALE = 1.08
 const HOVER_SCALE = 1.04
 const HOVER_GROW = 0.08
 const MAX_GROW_PX = 6
+const DROPLET_GAP = 0.25
+const PULSE = 0.16
+const NOD_AT = 0.15
+const PULSE_KICK = { x: 24, y: 20 }
+const PULSE_BEND = { amount: 0.5, in: 30, out: 5, even: 4, back: 12 }
 
 const CARD_OPTICS: GlassOptics = {
   bendMode: 'radial',
@@ -123,9 +129,18 @@ ${TEMPO_CSS}
 [data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @keyframes glass-marquee{to{transform:translateX(-50%)}}
 [data-glass-marquee]{animation:glass-marquee var(--glass-marquee-duration,5s) linear infinite}
+@keyframes glass-in{from{opacity:0;filter:blur(3px);transform:translateY(4px)}}
+[data-glass-in]{animation:glass-in var(--glass-swap-time,.38s) var(--glass-swap-ease,cubic-bezier(.2,.8,.2,1)) both}
+@keyframes glass-letter{from{opacity:0;filter:blur(10px) brightness(0)}}
+[data-glass-letter]{animation:glass-letter var(--glass-letter-time,.4s) var(--glass-letter-ease,ease-out) both;animation-delay:calc(var(--glass-c,0) * .01s)}
+@keyframes glass-draw{from{stroke-dashoffset:25}}
+[data-glass-draw]{stroke-dasharray:25;animation:glass-draw .42s cubic-bezier(.65,0,.35,1) .12s both}
+@keyframes glass-spin{to{transform:rotate(1turn)}}
+[data-glass-spin]{animation:glass-spin .8s linear infinite}
 [data-glass-ready] [data-glass-fallback]{visibility:hidden}
 [data-glass-ready] [data-glass-fallback] [data-glass-marquee]{animation:none}
-@media (prefers-reduced-motion:reduce){[data-glass-marquee]{animation:none}}
+@keyframes glass-fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){[data-glass-marquee],[data-glass-draw]{animation:none}[data-glass-in],[data-glass-letter]{animation:glass-fade .15s ease-out both}}
 `
 
 function ensureGlassStyles() {
@@ -198,6 +213,30 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
   const growX: Spring = { x: 0, v: 0 }
   const growY: Spring = { x: 0, v: 0 }
   const scale: Spring = { x: 1, v: 0 }
+  const drop: Spring = { x: 0, v: 0 }
+  let hasDroplet = false
+  let dropletMode: 'none' | 'apart' | 'merged' = (host.dataset.glassDroplet as 'none' | 'apart' | 'merged') || 'none'
+  let lastPulse = host.dataset.glassPulse ?? ''
+  let closing = 0
+  let settle = 0
+  let nod = 0
+  let nodDue = false
+  let bend = 0
+  let bendFrom = 0
+  let bent = ''
+  const setBend = (next: string) => {
+    if (bent === next) return
+    bent = next
+    if (next) host.style.setProperty('--glass-bend', next)
+    else host.style.removeProperty('--glass-bend')
+  }
+  const playNod = () => {
+    nodDue = false
+    if (hovered) {
+      growX.v += PULSE_KICK.x
+      growY.v += PULSE_KICK.y
+    } else nod = PULSE
+  }
   let unstretched = ''
   let unstretchedAt = ''
   const maxScale = () => 1 + (2 * MAX_GROW_PX) / Math.max(w, 1)
@@ -213,23 +252,49 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
     step: (dt, still) => {
       if (still) {
         press.x = growX.x = growY.x = press.v = growX.v = growY.v = 0
+        drop.x = hasDroplet && dropletMode === 'apart' ? 1 : 0
+        drop.v = 0
+        closing = drop.x ? 0 : 1
+        bendFrom = hovered ? 1 : 0
+        settle = nod = bend = 0
+        nodDue = false
+        setBend('')
         scale.x = 1
         view.grow = 1
         if (colorT !== 1) view.dirty = true
         colorT = 1
         return false
       }
-      const hov = hovered ? 1 : 0
-      const down = pressed || (swell && view.held === true)
+      const greeting = settle > 0
+      settle = Math.max(0, settle - dt)
+      const nodding = nod > 0
+      nod = Math.max(0, nod - dt)
+      const hov = hovered || greeting || nodding ? 1 : 0
+      const down = pressed || (swell && view.held === true) || greeting
       const target = down ? Math.min(PRESS_SCALE, maxScale()) : hov ? Math.min(HOVER_SCALE, maxScale()) : 1
       const a = stepSpring(press, down ? 1 : 0, SPRINGS.press, dt)
       const b = stepSpring(growX, hov, SPRINGS.hoverX, dt)
       const c = stepSpring(growY, hov, SPRINGS.hoverY, dt)
       const d = stepSpring(scale, target, SPRINGS.press, dt)
+      const apart = dropletMode === 'apart' && view.visible && !pressed
+      const e = hasDroplet
+        ? stepSpring(drop, apart ? 1 : 0, apart ? SPRINGS.dropletOut : SPRINGS.dropletIn, dt)
+        : false
+      closing = clamp(closing + (apart ? -1 : 1) * dt * 12)
+      if (nodDue && (apart || drop.x < NOD_AT)) playNod()
+      bend = clamp(bend + ((greeting ? 1 : 0) - bend) * Math.min(1, dt * (greeting ? PULSE_BEND.in : PULSE_BEND.out)))
+      if (!greeting && bend < 0.004) bend = 0
+      bendFrom = clamp(bendFrom + (hov - bendFrom) * Math.min(1, dt * (hov > bendFrom ? PULSE_BEND.even : PULSE_BEND.back)))
+      const by = bend * PULSE_BEND.amount * 2 * HOVER_GROW
+      setBend(
+        bend
+          ? `${(1 + (by * (growX.x - bendFrom) * h) / Math.max(w, 1)).toFixed(4)} ${(1 + by * (growY.x - bendFrom)).toFixed(4)}`
+          : '',
+      )
       view.grow = scale.x
       const fading = 1 - colorT > 0.004
       colorT = fading ? colorT + (1 - colorT) * Math.min(1, dt * 14) : 1
-      return a || b || c || d || fading || (clear && live && view.visible)
+      return a || b || c || d || e || greeting || nodding || nodDue || bend > 0 || fading || (clear && live && view.visible)
     },
     lens: (refresh) => {
       if (refresh || !w) {
@@ -247,6 +312,10 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
           pxOf(style.borderBottomLeftRadius),
         ]
         corners = corner !== null && four.some((r) => Math.abs(r - px) > 0.01) ? four : null
+        const hadDrop = hasDroplet
+        dropletMode = (host.dataset.glassDroplet as 'none' | 'apart' | 'merged') || 'none'
+        hasDroplet = dropletMode !== 'none' && [...host.children].some((c) => c.hasAttribute('data-glass-drop'))
+        if (hasDroplet !== hadDrop) engine.wake()
         const s = engine.resolveColor(surfaceColorOf(host.parentElement))
         surface = [s[0], s[1], s[2]]
 
@@ -312,8 +381,11 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
       const s = Math.max(0.5, scale.x)
       const k = lerp(1, Math.min(PRESS_SCALE, maxScale()), p) / s
       const grow = (h * HOVER_GROW) / s
+      const t = hasDroplet ? clamp(drop.x, 0, 1.06) : 0
+      const dropPull = h * (1 + DROPLET_GAP) * t
       const hy = (h / 2) * k + grow * growY.x
-      const reach = (w / 2) * k + grow * growX.x
+      const dropX = (w / 2 - h / 2) * k + grow * lerp(growX.x - growY.x, growX.x * 0.5, smooth(0, 0.15, t))
+      const reach = Math.max((w / 2) * k + grow * growX.x, t > 0.001 ? dropX + hy : 0)
       const px = view.pulled?.sx ?? 1
       const py = view.pulled?.sy ?? 1
       const most = px === 1 && py === 1 ? 0 : Math.max(w, h) <= PULL.smallUntil ? PULL.smallStretchMax : PULL.stretchMax
@@ -338,6 +410,8 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
       const radius = corner === null ? 999 : corner * (hy / (h / 2))
       const each = corners ? (corners.map((r) => r * (hy / (h / 2))) as [number, number, number, number]) : undefined
       const strength = Math.max(clamp(o?.light ?? 1, 0, 3), 1e-4)
+      const bridge = h * 0.34 * py * smooth(0, 0.15, t) * (1 - smooth(0.8, 1, t))
+      const dip = Math.hypot(hy * py, (dropPull * k * px) / 2) - hy * py
 
       return {
         left: -padX - host.clientLeft,
@@ -347,13 +421,21 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
         unit,
         cx: padX + w / 2,
         cy: padTop + h / 2,
-        hx: ((w / 2) * k + grow * growX.x) * px,
+        hx: ((w / 2 - dropPull / 2) * k + grow * growX.x) * px,
         hy: hy * py,
         radius,
         corners: each,
-        bodyX: 0,
+        bodyX: (-dropPull / 2) * k * px,
+        droplet:
+          t > 0.001
+            ? {
+                x: dropX * px,
+                r: hy * py,
+                k: lerp(bridge, Math.min(bridge, 4 * dip), closing),
+              }
+            : undefined,
         bevel: (corner === null ? bevel : Math.min(bevel, (radius / unit) * 1.2)) * Math.max(0.05, o?.bevel ?? 1),
-        band: corner === null ? undefined : bevel * 0.35 * Math.max(0.05, o?.bendDepth ?? 1),
+        band: corner === null || hasDroplet ? undefined : bevel * 0.35 * Math.max(0.05, o?.bendDepth ?? 1),
         shadow: (0.12 * lerp(0.55, 1, pc) * Math.max(0, o?.shadow ?? 1)) / strength,
         shadowSoftness: 34 * lerp(0.6, 1, pc) * Math.max(0.05, o?.shadowSoftness ?? 1),
         shadowOffset: 22 * lerp(0.5, 1, pc) * Math.max(0, o?.shadowOffset ?? 1),
@@ -519,11 +601,41 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
   io.observe(host)
   const ro = new ResizeObserver(dirty)
   ro.observe(host)
-  const mo = new MutationObserver(dirty)
+  const mo = new MutationObserver(() => {
+    const nextDrop = (host.dataset.glassDroplet as 'none' | 'apart' | 'merged') || 'none'
+    if (nextDrop !== dropletMode) {
+      dropletMode = nextDrop
+      if (swell && !host.matches(':disabled')) {
+        if (hasDroplet && dropletMode === 'merged' && drop.x >= NOD_AT) nodDue = true
+        else playNod()
+      }
+    }
+    const nextPulse = host.dataset.glassPulse ?? ''
+    if (nextPulse && nextPulse !== lastPulse) {
+      lastPulse = nextPulse
+      if (swell && !host.matches(':disabled')) {
+        if (hovered) {
+          growX.v += PULSE_KICK.x
+          growY.v += PULSE_KICK.y
+        }
+        settle = 1.14
+        engine.light(view)
+      }
+    }
+    dirty()
+  })
   mo.observe(host, {
     childList: true,
     attributes: true,
-    attributeFilter: ['class', 'disabled', 'aria-pressed', 'aria-checked', 'aria-selected'],
+    attributeFilter: [
+      'class',
+      'disabled',
+      'aria-pressed',
+      'aria-checked',
+      'aria-selected',
+      'data-glass-droplet',
+      'data-glass-pulse',
+    ],
   })
   const themeMo = new MutationObserver(dirty)
   themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
@@ -1324,6 +1436,27 @@ function sweepTheme(control: HTMLElement | null, nextTheme: 'dark' | 'light', on
   })
 }
 
+const SEND_SWEEP_BLUE = ['#0b3fb8', '#0a6cff', '#5aa9ff', '#d6e9ff']
+
+function sweepAction(control: HTMLElement | null, delayMs: number, onChange: () => void): boolean {
+  const work = new Promise<void>((resolve) => window.setTimeout(resolve, delayMs))
+  if (!control) {
+    work.then(onChange)
+    return false
+  }
+  const from = sweepFrom(control, 'center')
+  const played = sweepPage({
+    ...from,
+    colors: SEND_SWEEP_BLUE,
+    work,
+    change: onChange,
+  })
+  if (!played) {
+    work.then(onChange)
+  }
+  return played
+}
+
 ensureGlassStyles()
 
 setTimeout(() => {
@@ -1339,4 +1472,5 @@ setTimeout(() => {
   mountLens,
   mountBadge,
   sweepTheme,
+  sweepAction,
 }
