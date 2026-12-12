@@ -363,7 +363,19 @@ export function SiteLoader() {
     let dpr = Math.min(1.5, window.devicePixelRatio || 1);
     let zone = (soft * 0.5 * H) / Math.sqrt(tight);
     let gone = (1 + curve + zone / H - travel.start) / (travel.end - travel.start);
-    let veil = createParabolicVeil({ zone, height: H, lag: curve * H, center });
+    let veil: ReturnType<typeof createParabolicVeil> = null;
+
+    let phase: "gather" | "run" = "gather";
+    let runAt = 0;
+    let rampFrom = 1;
+    let gatherPeak = 1;
+    let curStrength = 0;
+    let curGather = 0;
+    let veilApplied = false;
+    let flagCleared = false;
+    let curtainCleared = false;
+    let cancelled = false;
+    let rafId = 0;
 
     const syncSize = () => {
       W = window.innerWidth;
@@ -413,18 +425,6 @@ export function SiteLoader() {
 
     syncSize();
     window.addEventListener("resize", syncSize, { passive: true });
-
-    let phase: "gather" | "run" = "gather";
-    let runAt = 0;
-    let rampFrom = 1;
-    let gatherPeak = 1;
-    let curStrength = 0;
-    let curGather = 0;
-    let veilApplied = false;
-    let flagCleared = false;
-    let curtainCleared = false;
-    let cancelled = false;
-    let rafId = 0;
 
     const applyVeilToCurtain = () => {
       if (veilApplied || !veil || !curtainRef.current) return;
