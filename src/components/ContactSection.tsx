@@ -160,17 +160,7 @@ export function ContactSection() {
 
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left: Real WebGL2 GlassInput + GlassTabs + GlassActionButton Form */}
-          <div className="relative isolate overflow-hidden rounded-[28px] border border-border bg-surface p-6 sm:p-8 lg:col-span-7">
-            {/* Subtle DOM backdrop tint behind clear GlassInput so its rim bends real colour */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(50,145,255,0.16) 0%, rgba(50,145,255,0) 70%)",
-              }}
-            />
-
+          <div className="relative isolate overflow-hidden rounded-xl border border-border bg-surface p-6 sm:p-8 lg:col-span-7">
             <form
               ref={formRef}
               onSubmit={(e) => e.preventDefault()}
@@ -248,7 +238,7 @@ export function ContactSection() {
                 <span className="text-xs font-semibold text-muted-foreground">
                   {dict.contact.topicLabel}
                 </span>
-                <div className="overflow-x-auto pb-1">
+                <div className="no-scrollbar max-w-full overflow-x-auto py-1.5 -my-1.5 sm:overflow-visible">
                   <GlassTabs
                     aria-label={dict.contact.topicLabel}
                     size="sm"
@@ -277,7 +267,7 @@ export function ContactSection() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={dict.contact.messagePlaceholder}
-                  className="w-full resize-none rounded-2xl border border-border-strong bg-muted/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/25"
+                  className="w-full resize-none rounded-lg border border-border-strong bg-muted/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/25"
                 />
               </div>
 
@@ -316,10 +306,10 @@ export function ContactSection() {
 
           {/* Right: Direct Email & 6 Social Platform Cards */}
           <div className="flex flex-col gap-5 lg:col-span-5">
-            <div className="rounded-[28px] border border-border bg-surface p-5 sm:p-6">
+            <div className="rounded-xl border border-border bg-surface p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-stage text-brand">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-stage text-brand">
                     <Mail className="size-4" />
                   </span>
                   <div className="min-w-0">
@@ -348,7 +338,7 @@ export function ContactSection() {
               </div>
             </div>
 
-            <div className="flex-1 rounded-[28px] border border-border bg-surface p-5 sm:p-6">
+            <div className="flex-1 rounded-xl border border-border bg-surface p-5 sm:p-6">
               <h3 className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
                 {dict.contact.socialsTitle}
               </h3>
@@ -360,10 +350,10 @@ export function ContactSection() {
                     href={social.url}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="group flex items-center justify-between gap-2.5 rounded-2xl border border-border bg-muted/50 p-3.5 transition-colors duration-150 hover:border-border-strong hover:bg-stage"
+                    className="group flex items-center justify-between gap-2.5 rounded-lg border border-border bg-muted/50 p-3.5 transition-colors duration-150 hover:border-border-strong hover:bg-stage"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-foreground">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-foreground">
                         <SocialBrandIcon id={social.id} />
                       </span>
                       <div className="min-w-0">

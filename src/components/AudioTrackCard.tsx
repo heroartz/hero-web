@@ -80,30 +80,17 @@ export function AudioTrackCard({ project, onInspect }: AudioTrackCardProps) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className="flex flex-col justify-between overflow-hidden rounded-[28px] border border-border bg-surface p-3"
+      className="flex flex-col justify-between overflow-hidden rounded-xl border border-border bg-surface p-3"
     >
-      {/* Colorful DOM Sound Stage with a real WebGL2 GlassCard Mini Audio Player floating over it */}
-      <div
-        className="relative isolate overflow-hidden rounded-[22px] p-3.5"
-        style={{
-          background: `linear-gradient(135deg, ${audio.synthPreset.accentColor} 0%, ${audio.synthPreset.secondaryColor} 100%)`,
-        }}
-      >
-        {/* High-contrast DOM shapes behind the WebGL2 GlassCard so its rim visibly bends them */}
+      {/* Clean Architectural Sound Stage with a real WebGL2 GlassCard Mini Audio Player */}
+      <div className="relative isolate overflow-hidden rounded-lg border border-border bg-stage p-2.5">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-10 -right-8 size-36 rounded-full"
+          className="pointer-events-none absolute inset-0 opacity-55"
           style={{
-            background:
-              "radial-gradient(circle, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 70%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-10 -left-8 size-40 rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 72%)",
+            backgroundImage:
+              "linear-gradient(to right, var(--rail) 1px, transparent 1px), linear-gradient(to bottom, var(--rail) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
           }}
         />
 
@@ -111,11 +98,11 @@ export function AudioTrackCard({ project, onInspect }: AudioTrackCardProps) {
         <GlassCard
           blur={4}
           live={isPlaying}
-          className="w-full p-4"
+          className="w-full rounded-lg p-4"
         >
           {/* Top track metadata */}
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/8 px-2.5 py-0.5 text-[11px] font-semibold dark:bg-white/12">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background/70 px-2 py-0.5 text-[11px] font-semibold">
               <AudioLines className="size-3" />
               <span>{t(audio.genre)}</span>
             </span>
@@ -153,7 +140,7 @@ export function AudioTrackCard({ project, onInspect }: AudioTrackCardProps) {
                 handleTogglePlay();
               }
             }}
-            className="mt-4 flex h-12 w-full cursor-pointer items-end gap-[3px] rounded-xl px-0.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-4 flex h-12 w-full cursor-pointer items-end gap-[3px] rounded-md px-0.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {audio.waveform.map((baseHeight, idx) => {
               const barRatio = idx / audio.waveform.length;
@@ -169,11 +156,11 @@ export function AudioTrackCard({ project, onInspect }: AudioTrackCardProps) {
               return (
                 <span
                   key={idx}
-                  className="flex-1 rounded-full transition-[height,opacity] duration-150"
+                  className="flex-1 rounded-xs transition-[height,opacity] duration-150"
                   style={{
                     height: `${heightPct}%`,
-                    background: isPlayed
-                      ? `linear-gradient(180deg, ${audio.synthPreset.secondaryColor}, ${audio.synthPreset.accentColor})`
+                    backgroundColor: isPlayed
+                      ? audio.synthPreset.accentColor
                       : "currentColor",
                     opacity: isPlayed ? 1 : 0.24,
                   }}
@@ -262,7 +249,7 @@ export function AudioTrackCard({ project, onInspect }: AudioTrackCardProps) {
           {project.tools.slice(0, 3).map((tool) => (
             <span
               key={tool}
-              className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+              className="rounded-md border border-border bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
             >
               {tool}
             </span>

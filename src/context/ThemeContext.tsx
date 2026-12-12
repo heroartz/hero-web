@@ -22,7 +22,7 @@ import {
  * - Exact gather/run/soft/dusk timings
  * - Exact per-theme cosine palettes (`dark` violet-rose dusk, `light` luminous azure-cyan)
  */
-const THEME_SWEEP_TURN = {
+export const THEME_SWEEP_TURN = {
   look: "band" as SweepLook,
   gather: 620,
   hold: 1,
@@ -41,7 +41,7 @@ const THEME_SWEEP_TURN = {
   dusk: 0.09,
 };
 
-const THEME_PALETTES: Record<
+export const THEME_PALETTES: Record<
   ThemeMode,
   {
     a: [number, number, number];

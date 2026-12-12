@@ -33,7 +33,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         if (!open) onClose();
       }}
     >
-      <GlassDialogContent className="w-[min(46rem,calc(100%-1.5rem))] max-h-[86dvh] overflow-y-auto rounded-[34px] p-6 sm:p-7">
+      <GlassDialogContent className="w-[min(46rem,calc(100%-1.5rem))] max-h-[86dvh] overflow-y-auto rounded-xl p-6 sm:p-7">
         {project && (
           <>
             <div>
@@ -47,10 +47,10 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
             <div className="mt-2 space-y-5">
               {/* Visual Artwork Preview */}
-              <div className="relative h-48 w-full overflow-hidden rounded-2xl border border-black/10 dark:border-white/15 sm:h-56">
+              <div className="relative h-48 w-full overflow-hidden rounded-lg border border-black/10 dark:border-white/15 sm:h-56">
                 <ProjectArtwork variant={project.artworkVariant} />
                 {project.kind === "audio" && (
-                  <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/20 bg-black/55 px-3.5 py-2.5 text-white backdrop-blur-md">
+                  <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/20 bg-black/55 px-3.5 py-2.5 text-white backdrop-blur-md">
                     <div>
                       <p className="text-xs font-semibold">
                         {t(project.audio.title)}
@@ -59,7 +59,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                         {t(project.audio.credits)}
                       </p>
                     </div>
-                    <span className="rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-[11px]">
+                    <span className="rounded-md bg-white/15 px-2.5 py-0.5 font-mono text-[11px]">
                       {project.audio.bpm} BPM · {project.audio.musicalKey} ·{" "}
                       {project.audio.durationFormatted}
                     </span>
@@ -69,7 +69,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
               {/* Metadata Row */}
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                <div className="rounded-2xl border border-black/8 bg-black/[0.03] p-3 dark:border-white/10 dark:bg-white/[0.05]">
+                <div className="rounded-lg border border-black/8 bg-black/[0.03] p-3 dark:border-white/10 dark:bg-white/[0.05]">
                   <div className="text-[10px] font-semibold uppercase tracking-wider opacity-60">
                     {dict.portfolio.modal.client}
                   </div>
@@ -77,7 +77,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                     {t(project.client)}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-black/8 bg-black/[0.03] p-3 dark:border-white/10 dark:bg-white/[0.05]">
+                <div className="rounded-lg border border-black/8 bg-black/[0.03] p-3 dark:border-white/10 dark:bg-white/[0.05]">
                   <div className="text-[10px] font-semibold uppercase tracking-wider opacity-60">
                     {dict.portfolio.modal.role}
                   </div>
@@ -85,7 +85,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                     {t(project.role)}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-black/8 bg-black/[0.03] p-3 dark:border-white/10 dark:bg-white/[0.05]">
+                <div className="rounded-lg border border-black/8 bg-black/[0.03] p-3 dark:border-white/10 dark:bg-white/[0.05]">
                   <div className="text-[10px] font-semibold uppercase tracking-wider opacity-60">
                     {dict.portfolio.modal.year}
                   </div>
@@ -100,7 +100,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 {project.metrics.map((metric) => (
                   <div
                     key={metric.value + metric.label.en}
-                    className="rounded-2xl border border-black/8 bg-black/[0.03] px-3 py-2.5 text-center dark:border-white/10 dark:bg-white/[0.05]"
+                    className="rounded-lg border border-black/8 bg-black/[0.03] px-3 py-2.5 text-center dark:border-white/10 dark:bg-white/[0.05]"
                   >
                     <div className="font-[family-name:var(--font-display)] text-lg font-extrabold sm:text-xl">
                       {metric.value}
@@ -114,7 +114,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
               {/* Challenge & Approach */}
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <div className="rounded-2xl border border-black/8 bg-black/[0.03] p-4 dark:border-white/10 dark:bg-white/[0.05]">
+                <div className="rounded-lg border border-black/8 bg-black/[0.03] p-4 dark:border-white/10 dark:bg-white/[0.05]">
                   <h4 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider opacity-65">
                     <Layers className="size-3.5 text-[#3291ff]" />
                     {dict.portfolio.modal.challenge}
@@ -124,7 +124,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-black/8 bg-black/[0.03] p-4 dark:border-white/10 dark:bg-white/[0.05]">
+                <div className="rounded-lg border border-black/8 bg-black/[0.03] p-4 dark:border-white/10 dark:bg-white/[0.05]">
                   <h4 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider opacity-65">
                     <Sparkles className="size-3.5 text-violet-500 dark:text-violet-400" />
                     {dict.portfolio.modal.solution}
@@ -144,9 +144,9 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   {project.processSteps.map((step, index) => (
                     <div
                       key={step.title.en}
-                      className="flex items-start gap-3 rounded-2xl border border-black/8 bg-black/[0.03] p-3.5 dark:border-white/10 dark:bg-white/[0.05]"
+                      className="flex items-start gap-3 rounded-lg border border-black/8 bg-black/[0.03] p-3.5 dark:border-white/10 dark:bg-white/[0.05]"
                     >
-                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-black/10 font-mono text-[11px] font-bold dark:bg-white/15">
+                      <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-black/10 font-mono text-[11px] font-bold dark:bg-white/15">
                         0{index + 1}
                       </span>
                       <div>
@@ -190,7 +190,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                     {project.tools.map((tool) => (
                       <span
                         key={tool}
-                        className="rounded-full border border-black/10 bg-black/[0.04] px-2.5 py-1 text-xs font-medium dark:border-white/15 dark:bg-white/[0.08]"
+                        className="rounded-md border border-black/10 bg-black/[0.04] px-2.5 py-1 text-xs font-medium dark:border-white/15 dark:bg-white/[0.08]"
                       >
                         {tool}
                       </span>

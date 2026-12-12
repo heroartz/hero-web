@@ -5,32 +5,20 @@ import { ArrowDownRight, AudioLines, Layers, Mail, Palette } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext";
 import { GlassBadge, GlassButton, GlassCard } from "@/components/liquid-glass";
 
-const COLS = 15;
-const ROWS = 9;
-
-/** Signature fading crosshair grid from liquidglass.onemorethink.dev — gives clear glass real DOM lines to refract. */
-const fadeGridCell = (col: number, row: number) => {
-  const distance = Math.hypot(
-    (col - (COLS - 1) / 2) / (COLS / 2),
-    (row - (ROWS - 1) / 2) / (ROWS / 2)
-  );
-  return Math.min(1, Math.max(0, (1 - distance) / 0.48));
-};
-
 const PILLAR_STYLES = [
   {
     Icon: Palette,
-    bg: "linear-gradient(135deg, #f59e0b 0%, #f43f5e 52%, #fb923c 100%)",
+    accent: "text-amber-600 dark:text-amber-400",
     badge: "Visual",
   },
   {
     Icon: Layers,
-    bg: "linear-gradient(135deg, #3291ff 0%, #6366f1 55%, #06b6d4 100%)",
+    accent: "text-brand",
     badge: "UI/UX",
   },
   {
     Icon: AudioLines,
-    bg: "linear-gradient(135deg, #8b5cf6 0%, #ec4899 50%, #38bdf8 100%)",
+    accent: "text-violet-600 dark:text-violet-400",
     badge: "Audio",
   },
 ] as const;
@@ -54,26 +42,9 @@ export function HeroSection() {
         />
 
         <div className="relative isolate flex min-h-[min(860px,calc(100svh-16px))] flex-col items-center justify-center px-5 pt-32 pb-20 text-center sm:px-10 sm:pt-36 sm:pb-24">
-          {/* Reference site's fading DOM grid centered behind headline & glass CTAs */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-[44%] left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(15,44px)]"
-          >
-            {Array.from({ length: COLS * ROWS }, (_, i) => (
-              <span
-                key={i}
-                className="relative size-[44px]"
-                style={{ opacity: fadeGridCell(i % COLS, Math.floor(i / COLS)) }}
-              >
-                <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
-                <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
-              </span>
-            ))}
-          </div>
-
           {/* Status & Disciplines Strip */}
           <div
-            className="enter inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-border bg-surface/90 px-3.5 py-1.5 text-xs font-medium text-muted-foreground"
+            className="enter inline-flex flex-wrap items-center justify-center gap-2 rounded-md border border-border bg-surface/90 px-3.5 py-1.5 text-xs font-medium text-muted-foreground"
             style={{ "--d": "0.08s", "--rise": "12px" } as React.CSSProperties}
           >
             <span className="relative flex size-2">
@@ -101,9 +72,7 @@ export function HeroSection() {
             style={{ "--d": "0.24s", "--rise": "16px" } as React.CSSProperties}
           >
             {dict.hero.headlineLead}{" "}
-            <span className="bg-gradient-to-r from-[#3291ff] via-indigo-500 to-violet-500 bg-clip-text text-transparent dark:from-sky-400 dark:via-indigo-300 dark:to-fuchsia-300">
-              {dict.hero.headlineAccent}
-            </span>
+            <span className="text-brand">{dict.hero.headlineAccent}</span>
           </h1>
 
           {/* Manifesto */}
@@ -140,7 +109,7 @@ export function HeroSection() {
             </GlassButton>
           </div>
 
-          {/* 3 Multidisciplinary Real WebGL2 GlassCard Showcases over vivid refracting backdrops */}
+          {/* 3 Multidisciplinary Real WebGL2 GlassCard Showcases over clean architectural backdrops */}
           <div
             className="enter mt-16 grid w-full max-w-5xl grid-cols-1 gap-5 text-left md:grid-cols-3"
             style={{ "--d": "0.54s", "--rise": "16px" } as React.CSSProperties}
@@ -152,36 +121,30 @@ export function HeroSection() {
               return (
                 <div
                   key={pillar.tag}
-                  className="relative isolate overflow-hidden rounded-[28px] border border-border p-3"
-                  style={{ background: style.bg }}
+                  className="relative isolate overflow-hidden rounded-xl border border-border bg-stage p-2.5"
                 >
-                  {/* Geometric light shapes in plain DOM so WebGL2 GlassCard rim visibly bends them */}
+                  {/* Crisp architectural lines in plain DOM for subtle GlassCard rim refraction */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-8 -right-8 size-36 rounded-full"
+                    className="pointer-events-none absolute inset-0 opacity-60"
                     style={{
-                      background:
-                        "radial-gradient(circle, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 70%)",
-                    }}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-6 left-6 h-16 w-40 rounded-full"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, rgba(255,255,255,0.45), rgba(0,0,0,0.18))",
+                      backgroundImage:
+                        "linear-gradient(to right, var(--rail) 1px, transparent 1px), linear-gradient(to bottom, var(--rail) 1px, transparent 1px)",
+                      backgroundSize: "28px 28px",
                     }}
                   />
 
                   <GlassCard
                     blur={3.5}
-                    className="flex h-full min-h-[168px] w-full flex-col justify-between p-5"
+                    className="flex h-full min-h-[168px] w-full flex-col justify-between rounded-lg p-5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] opacity-70">
                         {pillar.tag}
                       </span>
-                      <span className="flex size-8 items-center justify-center rounded-full bg-black/8 dark:bg-white/12">
+                      <span
+                        className={`flex size-8 items-center justify-center rounded-md border border-border bg-background/70 ${style.accent}`}
+                      >
                         <Icon className="size-4" />
                       </span>
                     </div>

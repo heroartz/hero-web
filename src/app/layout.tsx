@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { SiteLoader } from "@/components/SiteLoader";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,6 +23,9 @@ const THEME_INIT_SCRIPT = `
       document.documentElement.classList.remove('dark');
     }
     document.documentElement.style.colorScheme = theme;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.setAttribute('data-site-loading', 'true');
+    }
   } catch (e) {}
 })();
 `;
@@ -41,14 +45,17 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Syne:wght@600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@600;700;800&family=Unbounded:wght@500;600;700;800&display=swap"
           rel="stylesheet"
         />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="bg-background text-foreground antialiased selection:bg-[#3291ff]/20 selection:text-foreground">
         <ThemeProvider>
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider>
+            <SiteLoader />
+            {children}
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

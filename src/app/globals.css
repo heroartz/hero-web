@@ -3,7 +3,7 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
 @theme inline {
-  --font-display: "Syne", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Unbounded", "Syne", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -24,8 +24,8 @@
 
 /* Exact Liquid Glass UI (liquidglass.onemorethink.dev) light tokens */
 :root {
-  --font-syne: "Syne", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-plus-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-syne: "Syne", "Unbounded", ui-sans-serif, system-ui, sans-serif;
+  --font-unbounded: "Unbounded", ui-sans-serif, system-ui, sans-serif;
   --font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
 
   --background: #fbfbfc;
@@ -128,6 +128,11 @@ body {
   animation-delay: var(--d, 0s);
 }
 
+/* Hold hero entrance animations until the site loader light band begins sweeping */
+html[data-site-loading="true"] .enter {
+  animation-play-state: paused;
+}
+
 /* Fallback smooth CSS fade when WebGL2 & View Transitions are unavailable */
 html.theme-fade-fallback,
 html.theme-fade-fallback *,
@@ -171,6 +176,34 @@ html.vt-circle-fallback::view-transition-new(root) {
   .enter {
     animation: none;
   }
+  [data-site-loader] {
+    display: none !important;
+  }
+}
+
+/* Prevent browser autofill from painting an opaque rectangle over GlassInput */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--foreground) !important;
+  caret-color: var(--foreground);
+  box-shadow: 0 0 0 1000px transparent inset !important;
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  background-color: transparent !important;
+  transition: background-color 999999s ease-in-out 0s;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Subtle slim scrollbar */
@@ -180,6 +213,10 @@ html.vt-circle-fallback::view-transition-new(root) {
 }
 
 ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-corner {
   background: transparent;
 }
 

@@ -48,16 +48,16 @@ function VisualProjectCard({
           onSelect(project);
         }
       }}
-      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[28px] border border-border bg-surface p-3 transition-colors duration-200 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-surface p-3 transition-colors duration-200 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {/* Rich Artwork Stage + Real WebGL2 GlassButton & GlassBadge bending the art behind */}
-      <div className="relative h-56 w-full overflow-hidden rounded-[20px] border border-border">
+      <div className="relative h-56 w-full overflow-hidden rounded-lg border border-border">
         <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
           <ProjectArtwork variant={project.artworkVariant} />
         </div>
 
-        {/* Category pill */}
-        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+        {/* Category badge */}
+        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-md bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
           {isUiUx ? (
             <Layers className="size-3" />
           ) : (
@@ -115,7 +115,7 @@ function VisualProjectCard({
           {project.tools.slice(0, 4).map((tool) => (
             <span
               key={tool}
-              className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+              className="rounded-md border border-border bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
             >
               {tool}
             </span>
@@ -184,7 +184,7 @@ export function PortfolioSection() {
             </p>
           </div>
 
-          <div className="overflow-x-auto pb-1">
+          <div className="no-scrollbar max-w-full overflow-x-auto py-1.5 -my-1.5 sm:overflow-visible">
             <GlassTabs
               aria-label={dict.portfolio.title}
               size={isNarrow ? "sm" : "lg"}

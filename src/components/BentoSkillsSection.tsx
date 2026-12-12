@@ -57,11 +57,11 @@ export function BentoSkillsSection() {
         {/* Asymmetric Architectural Bento Grid */}
         <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Card 1: UI/UX & Digital Product (7 cols) */}
-          <div className="flex flex-col justify-between rounded-[28px] border border-border bg-surface p-6 sm:p-7 lg:col-span-7">
+          <div className="flex flex-col justify-between rounded-xl border border-border bg-surface p-6 sm:p-7 lg:col-span-7">
             <div>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-2.5 py-1 text-xs font-medium text-foreground">
                     <Layers className="size-3.5 text-[#3291ff]" />
                     <span>{t(uiUx.subtitle)}</span>
                   </span>
@@ -82,7 +82,7 @@ export function BentoSkillsSection() {
                 {uiUx.tools.map((tool) => (
                   <div
                     key={tool.name}
-                    className="rounded-2xl border border-border bg-muted/50 p-3.5"
+                    className="rounded-lg border border-border bg-muted/50 p-3.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-foreground">
@@ -95,13 +95,13 @@ export function BentoSkillsSection() {
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {t(tool.note)}
                     </p>
-                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
+                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-xs bg-black/8 dark:bg-white/10">
                       <motion.div
                         initial={{ width: 0 }}
                         whileInView={{ width: `${tool.level}%` }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full rounded-full bg-gradient-to-r from-[#3291ff] to-indigo-500"
+                        className="h-full rounded-xs bg-brand"
                       />
                     </div>
                   </div>
@@ -113,7 +113,7 @@ export function BentoSkillsSection() {
               {uiUx.highlights.map((h) => (
                 <span
                   key={h.en}
-                  className="rounded-full border border-border bg-stage px-3 py-1 text-xs font-medium text-muted-foreground"
+                  className="rounded-md border border-border bg-stage px-2.5 py-1 text-xs font-medium text-muted-foreground"
                 >
                   {t(h)}
                 </span>
@@ -122,10 +122,10 @@ export function BentoSkillsSection() {
           </div>
 
           {/* Card 2: Graphic & 3D Direction (5 cols) */}
-          <div className="flex flex-col justify-between rounded-[28px] border border-border bg-surface p-6 sm:p-7 lg:col-span-5">
+          <div className="flex flex-col justify-between rounded-xl border border-border bg-surface p-6 sm:p-7 lg:col-span-5">
             <div>
               <div className="flex items-start justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-2.5 py-1 text-xs font-medium text-foreground">
                   <Palette className="size-3.5 text-amber-500" />
                   <span>{t(graphic.subtitle)}</span>
                 </span>
@@ -145,7 +145,7 @@ export function BentoSkillsSection() {
                 {graphic.tools.map((tool) => (
                   <div
                     key={tool.name}
-                    className="rounded-2xl border border-border bg-muted/50 p-3.5"
+                    className="rounded-lg border border-border bg-muted/50 p-3.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-semibold text-foreground">
@@ -158,13 +158,13 @@ export function BentoSkillsSection() {
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {t(tool.note)}
                     </p>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-xs bg-black/8 dark:bg-white/10">
                       <motion.div
                         initial={{ width: 0 }}
                         whileInView={{ width: `${tool.level}%` }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-500"
+                        className="h-full rounded-xs bg-amber-500"
                       />
                     </div>
                   </div>
@@ -176,7 +176,7 @@ export function BentoSkillsSection() {
               {graphic.highlights.map((h) => (
                 <span
                   key={h.en}
-                  className="rounded-full border border-border bg-stage px-3 py-1 text-xs font-medium text-muted-foreground"
+                  className="rounded-md border border-border bg-stage px-2.5 py-1 text-xs font-medium text-muted-foreground"
                 >
                   {t(h)}
                 </span>
@@ -185,10 +185,10 @@ export function BentoSkillsSection() {
           </div>
 
           {/* Card 3: Audio & Media Production (6 cols) */}
-          <div className="flex flex-col justify-between rounded-[28px] border border-border bg-surface p-6 sm:p-7 lg:col-span-6">
+          <div className="flex flex-col justify-between rounded-xl border border-border bg-surface p-6 sm:p-7 lg:col-span-6">
             <div>
               <div className="flex items-start justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-2.5 py-1 text-xs font-medium text-foreground">
                   <AudioLines className="size-3.5 text-violet-500" />
                   <span>{t(production.subtitle)}</span>
                 </span>
@@ -205,9 +205,9 @@ export function BentoSkillsSection() {
               </p>
 
               {/* Animated Studio EQ Strip */}
-              <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-border bg-stage px-4 py-3">
+              <div className="mt-5 flex items-center justify-between gap-4 rounded-lg border border-border bg-stage px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-violet-500" />
+                  <span className="size-2 rounded-xs bg-violet-500" />
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     {dict.skills.liveSynthLabel}
                   </span>
@@ -229,7 +229,7 @@ export function BentoSkillsSection() {
                         ease: "easeInOut",
                         delay: idx * 0.08,
                       }}
-                      className="w-1 rounded-full bg-gradient-to-t from-violet-500 to-sky-400"
+                      className="w-1 rounded-xs bg-violet-500/85"
                     />
                   ))}
                 </div>
@@ -239,7 +239,7 @@ export function BentoSkillsSection() {
                 {production.tools.map((tool) => (
                   <div
                     key={tool.name}
-                    className="rounded-2xl border border-border bg-muted/50 p-3.5"
+                    className="rounded-lg border border-border bg-muted/50 p-3.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-semibold text-foreground">
@@ -252,13 +252,13 @@ export function BentoSkillsSection() {
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {t(tool.note)}
                     </p>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-xs bg-black/8 dark:bg-white/10">
                       <motion.div
                         initial={{ width: 0 }}
                         whileInView={{ width: `${tool.level}%` }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
+                        className="h-full rounded-xs bg-violet-500"
                       />
                     </div>
                   </div>
@@ -267,40 +267,26 @@ export function BentoSkillsSection() {
             </div>
           </div>
 
-          {/* Card 4: Multidisciplinary Synergy — Real WebGL2 GlassCard + GlassCounter drum over vivid backdrop (6 cols) */}
-          <div
-            className="relative isolate flex flex-col justify-between overflow-hidden rounded-[28px] border border-border p-4 sm:p-5 lg:col-span-6"
-            style={{
-              background:
-                "linear-gradient(135deg, #0a6cff 0%, #6366f1 48%, #c026d3 100%)",
-            }}
-          >
-            {/* Bold DOM light orbs so WebGL2 GlassCard refracts them visibly */}
+          {/* Card 4: Multidisciplinary Synergy — Real WebGL2 GlassCard + GlassCounter drum over clean architectural stage (6 cols) */}
+          <div className="relative isolate flex flex-col justify-between overflow-hidden rounded-xl border border-border bg-stage p-3 sm:p-4 lg:col-span-6">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-12 -left-10 size-52 rounded-full"
+              className="pointer-events-none absolute inset-0 opacity-60"
               style={{
-                background:
-                  "radial-gradient(circle, rgba(56,189,248,0.85) 0%, rgba(56,189,248,0) 70%)",
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-10 -bottom-12 size-60 rounded-full"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(251,191,36,0.75) 0%, rgba(251,191,36,0) 70%)",
+                backgroundImage:
+                  "linear-gradient(to right, var(--rail) 1px, transparent 1px), linear-gradient(to bottom, var(--rail) 1px, transparent 1px)",
+                backgroundSize: "28px 28px",
               }}
             />
 
             <GlassCard
               blur={4}
-              className="flex h-full w-full flex-col justify-between p-6 sm:p-7"
+              className="flex h-full w-full flex-col justify-between rounded-lg p-6 sm:p-7"
             >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/8 px-3 py-1 text-xs font-semibold dark:bg-white/12">
-                    <Sparkles className="size-3.5" />
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background/70 px-2.5 py-1 text-xs font-semibold">
+                    <Sparkles className="size-3.5 text-brand" />
                     <span>360° Creative Pipeline</span>
                   </span>
 
@@ -342,7 +328,7 @@ export function BentoSkillsSection() {
                   ].map((flow) => (
                     <span
                       key={flow}
-                      className="rounded-full border border-black/10 bg-black/[0.05] px-3 py-1 font-mono text-xs font-medium dark:border-white/15 dark:bg-white/[0.1]"
+                      className="rounded-md border border-black/10 bg-black/[0.04] px-2.5 py-1 font-mono text-xs font-medium dark:border-white/15 dark:bg-white/[0.08]"
                     >
                       {flow}
                     </span>
@@ -352,7 +338,7 @@ export function BentoSkillsSection() {
 
               {/* Real GlassCounter rolling drum digits from liquid-glass kit */}
               <div className="mt-8 grid grid-cols-3 gap-3 border-t border-black/10 pt-6 dark:border-white/15">
-                <div className="rounded-2xl bg-black/[0.04] px-3 py-3.5 text-center dark:bg-white/[0.08]">
+                <div className="rounded-lg bg-black/[0.04] px-3 py-3.5 text-center dark:bg-white/[0.08]">
                   <div className="font-[family-name:var(--font-display)] text-2xl font-extrabold tabular-nums sm:text-3xl">
                     <GlassCounter value={activeMetrics.years} />+
                   </div>
@@ -361,7 +347,7 @@ export function BentoSkillsSection() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-black/[0.04] px-3 py-3.5 text-center dark:bg-white/[0.08]">
+                <div className="rounded-lg bg-black/[0.04] px-3 py-3.5 text-center dark:bg-white/[0.08]">
                   <div className="font-[family-name:var(--font-display)] text-2xl font-extrabold tabular-nums sm:text-3xl">
                     <GlassCounter value={activeMetrics.shipped} />+
                   </div>
@@ -370,7 +356,7 @@ export function BentoSkillsSection() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-black/[0.04] px-3 py-3.5 text-center dark:bg-white/[0.08]">
+                <div className="rounded-lg bg-black/[0.04] px-3 py-3.5 text-center dark:bg-white/[0.08]">
                   <div className="font-[family-name:var(--font-display)] text-2xl font-extrabold tabular-nums sm:text-3xl">
                     <GlassCounter value={activeMetrics.disciplines} />
                   </div>
