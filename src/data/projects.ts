@@ -210,50 +210,26 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
     discipline: "ui-ux",
     title: { tr: "UI/UX & Dijital Ürün", en: "UI/UX & Digital Product" },
     subtitle: {
-      tr: "Etkileşim Mimarisi · Tasarım Sistemleri · Frontend",
-      en: "Interaction Architecture · Design Systems · Frontend",
+      tr: "Etkileşim Mimarisi · Tasarım Sistemleri · Prototipleme",
+      en: "Interaction Architecture · Design Systems · Prototyping",
     },
     description: {
-      tr: "Araştırmadan piksel hassasiyetinde üretime hazır bileşenlere kadar yüksek etkileşimli web ve mobil ürün deneyimleri tasarlıyor, kodla prototipliyorum.",
-      en: "Designing and code-prototyping high-craft web and mobile products—from user research to production-ready component libraries.",
+      tr: "Araştırmadan piksel hassasiyetinde üretime hazır arayüzlere kadar yüksek etkileşimli web ve mobil ürün deneyimleri ile ölçeklenebilir tasarım sistemleri kurguluyorum.",
+      en: "Designing high-craft web and mobile product experiences—from user flows to pixel-precise, scalable design systems in Figma.",
     },
     tools: [
       {
         name: "Figma",
-        level: 98,
+        level: 95,
         note: {
-          tr: "Tasarım Sistemleri & Değişkenler",
-          en: "Design Systems & Variables",
-        },
-      },
-      {
-        name: "Framer",
-        level: 92,
-        note: {
-          tr: "Akışkan İnteraktif Prototipler",
-          en: "Fluid Interactive Prototypes",
-        },
-      },
-      {
-        name: "React / TypeScript",
-        level: 90,
-        note: {
-          tr: "Tasarım Mühendisliği & UI Kodu",
-          en: "Design Engineering & UI Code",
-        },
-      },
-      {
-        name: "Tailwind & Motion",
-        level: 94,
-        note: {
-          tr: "Mikro Etkileşim & Yay Fiziği",
-          en: "Micro-Interactions & Springs",
+          tr: "Arayüz Tasarımı, Tasarım Sistemleri & Prototipleme",
+          en: "Interface Design, Design Systems & Prototyping",
         },
       },
     ],
     highlights: [
       { tr: "Modüler Tasarım Sistemleri", en: "Modular Design Systems" },
-      { tr: "Erişilebilirlik (WCAG)", en: "Accessibility (WCAG)" },
+      { tr: "Kullanıcı Deneyimi (UX)", en: "User Experience (UX)" },
       { tr: "Etkileşimli Prototipleme", en: "Interactive Prototyping" },
     ],
   },
@@ -262,43 +238,35 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
     discipline: "graphic",
     title: { tr: "Grafik & Görsel Yönetmenlik", en: "Graphic & Art Direction" },
     subtitle: {
-      tr: "Marka Kimliği · Tipografi · 3D Estetik",
-      en: "Brand Identity · Typography · 3D Craft",
+      tr: "Marka Kimliği · Tipografi · Görsel Yönetmenlik",
+      en: "Brand Identity · Typography · Visual Direction",
     },
     description: {
-      tr: "Markalar için akılda kalıcı kimlik sistemleri, editoryal düzenler, ambalaj tasarımları ve fotogerçekçi 3D görsel evrenler kurguluyorum.",
-      en: "Crafting memorable visual identities, Swiss-inspired editorial layouts, packaging systems, and tactile 3D imagery.",
+      tr: "Markalar için akılda kalıcı kimlik sistemleri, editoryal düzenler, afişler ve güçlü görsel dünyalar kurguluyorum.",
+      en: "Crafting memorable visual identities, editorial layouts, campaign visuals, and cohesive brand direction.",
     },
     tools: [
       {
-        name: "Adobe Creative Suite",
-        level: 96,
+        name: "Figma",
+        level: 100,
         note: {
-          tr: "Illustrator, Photoshop, InDesign, AE",
-          en: "Illustrator, Photoshop, InDesign, AE",
+          tr: "Görsel Sistemler, Sosyal Medya & Dijital Kompozisyon",
+          en: "Visual Systems, Social Assets & Digital Layouts",
         },
       },
       {
-        name: "Blender 3D",
-        level: 88,
+        name: "Photoshop",
+        level: 100,
         note: {
-          tr: "Cam Materyal, Işık & Ürün Render",
-          en: "Glass Shaders, Lighting & Product Renders",
-        },
-      },
-      {
-        name: "Tipografi & Grid",
-        level: 95,
-        note: {
-          tr: "Marka & Editoryal Sistemler",
-          en: "Brand & Editorial Systems",
+          tr: "Fotoğraf Manipülasyonu, Key Visual & Post-Prodüksiyon",
+          en: "Photo Manipulation, Key Visuals & Post-Production",
         },
       },
     ],
     highlights: [
       { tr: "Marka Kimliği", en: "Brand Identity" },
-      { tr: "3D & Optik Render", en: "3D & Optical Renders" },
-      { tr: "Kinetik Tipografi", en: "Kinetic Typography" },
+      { tr: "Görsel Yönetmenlik", en: "Art Direction" },
+      { tr: "Tipografi & Kompozisyon", en: "Typography & Composition" },
     ],
   },
   {
@@ -306,43 +274,27 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
     discipline: "production",
     title: { tr: "Prodüksiyon & Ses Tasarımı", en: "Production & Sound Design" },
     subtitle: {
-      tr: "Müzik Prodüksiyonu · Sonic Branding · Medya",
-      en: "Music Production · Sonic Branding · Media",
+      tr: "Müzik Prodüksiyonu · Ses Tasarımı · Miks & Mastering",
+      en: "Music Production · Sound Design · Mix & Master",
     },
     description: {
-      tr: "Orijinal elektronik & ambient bestelerden dijital ürünler için mikro ses kütüphanelerine ve renk derecelendirilmiş video kurgusuna kadar işitsel-görsel hikâyeler üretiyorum.",
-      en: "Producing original electronic & ambient scores, tactile UI sound kits, and color-graded audiovisual narratives.",
+      tr: "Orijinal bestelerden oyun ve dijital medya projeleri için atmosferik ses tasarımlarına kadar prodüksiyon, aranjman ve miksaj süreçlerini üstleniyorum.",
+      en: "Producing original scores, arrangements, sound design, and polished mixes tailored for games, brands, and digital media.",
     },
     tools: [
       {
-        name: "Ableton Live",
-        level: 95,
-        note: {
-          tr: "Sentez, Düzenleme & Canlı Set",
-          en: "Synthesis, Arrangement & Live",
-        },
-      },
-      {
         name: "FL Studio",
-        level: 91,
+        level: 90,
         note: {
-          tr: "Ritim Programlama & Beat Tasarımı",
-          en: "Rhythm Programming & Beat Craft",
-        },
-      },
-      {
-        name: "DaVinci Resolve",
-        level: 89,
-        note: {
-          tr: "Kurgu, Renk & Ses Senkronizasyonu",
-          en: "Editing, Color & Audio Sync",
+          tr: "Beste, Aranjman, Ses Tasarımı & Miks/Mastering",
+          en: "Composition, Arrangement, Sound Design & Mix/Master",
         },
       },
     ],
     highlights: [
-      { tr: "Orijinal Beste & Miks", en: "Original Scores & Mixing" },
-      { tr: "Marka Ses Kimliği", en: "Sonic Branding" },
-      { tr: "Video & Renk Kurgu", en: "Film & Color Grading" },
+      { tr: "Orijinal Beste & Aranjman", en: "Original Scores & Arrangement" },
+      { tr: "Ses Tasarımı", en: "Sound Design" },
+      { tr: "Miks & Mastering", en: "Mix & Mastering" },
     ],
   },
 ];

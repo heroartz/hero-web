@@ -80,7 +80,11 @@ export function BentoSkillsSection() {
                 {t(uiUx.description)}
               </p>
 
-              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div
+                className={`mt-6 grid grid-cols-1 gap-3 ${
+                  uiUx.tools.length > 1 ? "sm:grid-cols-2" : ""
+                }`}
+              >
                 {uiUx.tools.map((tool) => (
                   <div
                     key={tool.name}
@@ -279,6 +283,17 @@ export function BentoSkillsSection() {
                 ))}
               </div>
             </div>
+
+            <div className="mt-5 flex flex-wrap gap-2 pt-2">
+              {production.highlights.map((h) => (
+                <span
+                  key={h.en}
+                  className="rounded-md border border-border bg-stage px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                >
+                  {t(h)}
+                </span>
+              ))}
+            </div>
           </div>
 
           {/* Card 4: Multidisciplinary Synergy — Real WebGL2 GlassCard + GlassCounter drum over clean architectural stage (6 cols) */}
@@ -336,9 +351,9 @@ export function BentoSkillsSection() {
 
                 <div className="mt-6 flex flex-wrap gap-2">
                   {[
-                    "Figma → React/TS",
-                    "Illustrator → Blender 3D",
-                    "Ableton → DaVinci",
+                    "Figma · UI/UX",
+                    "Figma & Photoshop · Visual",
+                    "FL Studio · Audio",
                   ].map((flow) => (
                     <span
                       key={flow}
