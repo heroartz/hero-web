@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
+import React, { useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
 import { AudioLines, Layers, Palette, Sparkles } from "lucide-react";
 import { SKILL_GROUPS } from "@/data/projects";
 import { useLanguage } from "@/context/LanguageContext";
@@ -21,6 +21,8 @@ type MetricScope = keyof typeof METRIC_SCOPES;
 export function BentoSkillsSection() {
   const { dict, t } = useLanguage();
   const [scope, setScope] = useState<MetricScope>("all");
+  const eqRef = useRef<HTMLDivElement>(null);
+  const eqInView = useInView(eqRef, { margin: "120px" });
 
   const uiUx = SKILL_GROUPS[0]!;
   const graphic = SKILL_GROUPS[1]!;
@@ -97,11 +99,11 @@ export function BentoSkillsSection() {
                     </p>
                     <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-xs bg-black/8 dark:bg-white/10">
                       <motion.div
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${tool.level}%` }}
+                        initial={{ scaleX: 0 }}
+                        whileInView={{ scaleX: tool.level / 100 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full rounded-xs bg-brand"
+                        className="h-full w-full origin-left rounded-xs bg-brand will-change-transform"
                       />
                     </div>
                   </div>
@@ -160,11 +162,11 @@ export function BentoSkillsSection() {
                     </p>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-xs bg-black/8 dark:bg-white/10">
                       <motion.div
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${tool.level}%` }}
+                        initial={{ scaleX: 0 }}
+                        whileInView={{ scaleX: tool.level / 100 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full rounded-xs bg-amber-500"
+                        className="h-full w-full origin-left rounded-xs bg-amber-500 will-change-transform"
                       />
                     </div>
                   </div>
@@ -212,24 +214,36 @@ export function BentoSkillsSection() {
                     {dict.skills.liveSynthLabel}
                   </span>
                 </div>
-                <div aria-hidden="true" className="flex h-7 items-end gap-1">
+                <div
+                  ref={eqRef}
+                  aria-hidden="true"
+                  className="flex h-7 items-end gap-1"
+                >
                   {EQ_BARS.map((height, idx) => (
                     <motion.span
                       key={idx}
-                      animate={{
-                        height: [
-                          `${Math.max(22, height - 28)}%`,
-                          `${height}%`,
-                          `${Math.max(20, height - 35)}%`,
-                        ],
-                      }}
-                      transition={{
-                        duration: 1.4 + (idx % 4) * 0.25,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                        delay: idx * 0.08,
-                      }}
-                      className="w-1 rounded-xs bg-violet-500/85"
+                      animate={
+                        eqInView
+                          ? {
+                              scaleY: [
+                                Math.max(22, height - 28) / 100,
+                                height / 100,
+                                Math.max(20, height - 35) / 100,
+                              ],
+                            }
+                          : { scaleY: height / 100 }
+                      }
+                      transition={
+                        eqInView
+                          ? {
+                              duration: 1.4 + (idx % 4) * 0.25,
+                              repeat: Infinity,
+                              ease: "easeInOut",
+                              delay: idx * 0.08,
+                            }
+                          : { duration: 0 }
+                      }
+                      className="h-full w-1 origin-bottom rounded-xs bg-violet-500/85 will-change-transform"
                     />
                   ))}
                 </div>
@@ -254,11 +268,11 @@ export function BentoSkillsSection() {
                     </p>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-xs bg-black/8 dark:bg-white/10">
                       <motion.div
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${tool.level}%` }}
+                        initial={{ scaleX: 0 }}
+                        whileInView={{ scaleX: tool.level / 100 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full rounded-xs bg-violet-500"
+                        className="h-full w-full origin-left rounded-xs bg-violet-500 will-change-transform"
                       />
                     </div>
                   </div>

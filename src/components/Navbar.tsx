@@ -28,21 +28,37 @@ export function Navbar() {
   ];
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-      const ids = ["contact", "about", "skills", "projects", "hero"];
-      const y = window.scrollY + 220;
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el && el.offsetTop <= y) {
-          setActiveSection(id);
+    const ids = ["contact", "about", "skills", "projects", "hero"] as const;
+    const sections = ids
+      .map((id) => ({ id, el: document.getElementById(id) }))
+      .filter((item): item is { id: (typeof ids)[number]; el: HTMLElement } => item.el !== null);
+
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      setScrolled(scrollY > 24);
+      const y = scrollY + 220;
+      for (let i = 0; i < sections.length; i += 1) {
+        const s = sections[i]!;
+        if (s.el.offsetTop <= y) {
+          setActiveSection(s.id);
           break;
         }
       }
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const isDark = theme === "dark";

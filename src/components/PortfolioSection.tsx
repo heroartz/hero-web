@@ -52,7 +52,7 @@ function VisualProjectCard({
     >
       {/* Rich Artwork Stage + Real WebGL2 GlassButton & GlassBadge bending the art behind */}
       <div className="relative h-56 w-full overflow-hidden rounded-lg border border-border">
-        <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+        <div className="h-full w-full transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.03]">
           <ProjectArtwork variant={project.artworkVariant} />
         </div>
 

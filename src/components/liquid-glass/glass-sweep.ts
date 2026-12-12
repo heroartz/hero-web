@@ -393,6 +393,10 @@ void main() {
   float inset = min(min(px.x, uRes.x - px.x), min(px.y, uRes.y - px.y)) / max(uEdge, 1.0);
   float rim = exp(-inset * inset) * smoothstep(0.0, 0.12, behind) * step(0.5, uEdge);
   float intensity = clamp(max(band, trail) + halo * (1.0 - band) + rim, 0.0, 1.0);
+  if (intensity < 0.0005) {
+    gl_FragColor = dusked(vec4(0.0)) * clear;
+    return;
+  }
 
   float ripple = sin(cross * 12.0 + uv.y * 3.0 + uTime * 0.40) * 0.015;
   float t = N.y * 0.08 + uv.y * 0.90 + cross * 0.16 + ripple + uHue + uTime * 0.04;
@@ -403,7 +407,7 @@ void main() {
   float near = mix(0.18, 0.05, clamp(uTones, 0.0, 1.0));
   vec3 col = (pal(t) * 0.50 + pal(t - near) * 0.25 + pal(t + near) * 0.25) * uBrightness;
 
-  vec3 H = normalize(normalize(vec3(0.35, 0.55, 0.9)) + vec3(0.0, 0.0, 1.0));
+  const vec3 H = vec3(0.1655378, 0.2601309, 0.9512776);
   float fresnel = pow(1.0 - clamp(N.z, 0.0, 1.0), 3.0);
   float spec = pow(clamp(dot(N, H), 0.0, 1.0), 80.0);
 
@@ -430,7 +434,7 @@ function bandOf(): Band | null {
   if (band !== undefined) return band
   band = null
   const canvas = document.createElement('canvas')
-  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, depth: false, stencil: false })
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, depth: false, stencil: false, powerPreference: 'high-performance' })
   if (!gl) return null
   const compile = (type: number, source: string) => {
     const shader = gl.createShader(type)
@@ -497,6 +501,10 @@ function unname(marked: Set<Element>) {
   let el = walk.nextNode() as Element | null
   while (el) {
     let shown = true
+    if (el instanceof SVGElement && el.tagName !== 'svg') {
+      el = past(walk) as Element | null
+      continue
+    }
     if (!marked.has(el) && !el.hasAttribute('data-glass-gather') && !el.hasAttribute('data-sweep-band')) {
       const style = getComputedStyle(el)
       const name = style.getPropertyValue('view-transition-name')
@@ -1139,7 +1147,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
   const root = document.documentElement
   const W = innerWidth
   const H = innerHeight
-  const dpr = Math.min(2, devicePixelRatio || 1)
+  const dpr = Math.min(1.5, devicePixelRatio || 1)
 
   // (A lean that a scroll ended on the way has left the page: the sweep starts one of its own, flat.)
   const held = taken?.lean.canvas.isConnected ? taken : null
@@ -1525,6 +1533,12 @@ export function sweepFrom(control: Element, from: SweepFrom = SWEEP.from): Pick<
  * One step per idle period, so a press is never kept waiting for more than one. Returns what
  * stops it. `pullPage` calls it, `SWEEP.warm` ms after it is called itself (0: never).
  */
+/** Pre-compiles the WebGL band shader on browser idle so the first theme sweep starts with zero hitch. */
+export function warmBand(): void {
+  if (typeof window === 'undefined' || !canSweep()) return
+  bandOf()
+}
+
 export function warmSweep(control?: Element, from: SweepFrom = SWEEP.from): () => void {
   if (typeof window === 'undefined') return () => {}
   let timer = 0

@@ -74,12 +74,18 @@ void main() {
   float halo = exp(-d * d * 2.5) * 0.05 * 4.0 * uProgress * (1.0 - uProgress);
   float intensity = clamp(max(band, trail) + halo * (1.0 - band), 0.0, 1.0);
 
+  // Skip expensive cosine palette & specular math on transparent pixels (~75% of screen)
+  if (intensity < 0.0005) {
+    gl_FragColor = dusked(vec4(0.0));
+    return;
+  }
+
   float ripple = sin(cross * 12.0 + uv.y * 3.0 + uTime * 0.40) * 0.015;
   float t = N.y * 0.08 + uv.y * 0.90 + cross * 0.16 + ripple + uHue + uTime * 0.04;
   float near = 0.18;
   vec3 col = (pal(t) * 0.50 + pal(t - near) * 0.25 + pal(t + near) * 0.25) * uBrightness;
 
-  vec3 H = normalize(normalize(vec3(0.35, 0.55, 0.9)) + vec3(0.0, 0.0, 1.0));
+  const vec3 H = vec3(0.1655378, 0.2601309, 0.9512776);
   float fresnel = pow(1.0 - clamp(N.z, 0.0, 1.0), 3.0);
   float spec = pow(clamp(dot(N, H), 0.0, 1.0), 80.0);
 
@@ -154,6 +160,7 @@ function initBandWebGL(canvas: HTMLCanvasElement): BandGl | null {
     premultipliedAlpha: true,
     depth: false,
     stencil: false,
+    powerPreference: "high-performance",
   });
   if (!gl || gl.isContextLost()) return null;
 
@@ -347,10 +354,13 @@ export function SiteLoader() {
     const { gl, uniforms, program, buffer } = bandGl;
     const hue = Math.random() * 0.4;
     const born = performance.now();
+    const supportsStdMask =
+      typeof CSS !== "undefined" && CSS.supports("mask-image", "none");
 
     let W = window.innerWidth;
     let H = window.innerHeight;
-    let dpr = Math.min(2, window.devicePixelRatio || 1);
+    // Soft Gaussian aurora renders identically at <=1.5x while cutting fragment shading up to 44%
+    let dpr = Math.min(1.5, window.devicePixelRatio || 1);
     let zone = (soft * 0.5 * H) / Math.sqrt(tight);
     let gone = (1 + curve + zone / H - travel.start) / (travel.end - travel.start);
     let veil = createParabolicVeil({ zone, height: H, lag: curve * H, center });
@@ -358,7 +368,7 @@ export function SiteLoader() {
     const syncSize = () => {
       W = window.innerWidth;
       H = window.innerHeight;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
       zone = (soft * 0.5 * H) / Math.sqrt(tight);
       gone =
         (1 + curve + zone / Math.max(H, 1) - travel.start) /
@@ -374,13 +384,16 @@ export function SiteLoader() {
       gl.uniform2f(uniforms.uOrigin, W * center * dpr, 0);
 
       veil = createParabolicVeil({ zone, height: H, lag: curve * H, center });
-      if (veil && curtainRef.current && curtainRef.current.style.maskImage) {
+      if (veil && curtainRef.current && veilApplied) {
         const sizeStr = `${W}px ${veil.length}px`;
         const imgStr = `url("${veil.url}")`;
-        curtainRef.current.style.maskImage = imgStr;
-        curtainRef.current.style.setProperty("-webkit-mask-image", imgStr);
-        curtainRef.current.style.maskSize = sizeStr;
-        curtainRef.current.style.setProperty("-webkit-mask-size", sizeStr);
+        if (supportsStdMask) {
+          curtainRef.current.style.maskImage = imgStr;
+          curtainRef.current.style.maskSize = sizeStr;
+        } else {
+          curtainRef.current.style.setProperty("-webkit-mask-image", imgStr);
+          curtainRef.current.style.setProperty("-webkit-mask-size", sizeStr);
+        }
       }
     };
 
@@ -419,12 +432,15 @@ export function SiteLoader() {
       const el = curtainRef.current;
       const imgStr = `url("${veil.url}")`;
       const sizeStr = `${W}px ${veil.length}px`;
-      el.style.maskImage = imgStr;
-      el.style.setProperty("-webkit-mask-image", imgStr);
-      el.style.maskRepeat = "no-repeat";
-      el.style.setProperty("-webkit-mask-repeat", "no-repeat");
-      el.style.maskSize = sizeStr;
-      el.style.setProperty("-webkit-mask-size", sizeStr);
+      if (supportsStdMask) {
+        el.style.maskImage = imgStr;
+        el.style.maskRepeat = "no-repeat";
+        el.style.maskSize = sizeStr;
+      } else {
+        el.style.setProperty("-webkit-mask-image", imgStr);
+        el.style.setProperty("-webkit-mask-repeat", "no-repeat");
+        el.style.setProperty("-webkit-mask-size", sizeStr);
+      }
     };
 
     const updateVeilPosition = (progress: number) => {
@@ -432,8 +448,11 @@ export function SiteLoader() {
       const a0 =
         (travel.start + (travel.end - travel.start) * progress) * H - veil.crest;
       const posStr = `0px ${a0.toFixed(1)}px`;
-      curtainRef.current.style.maskPosition = posStr;
-      curtainRef.current.style.setProperty("-webkit-mask-position", posStr);
+      if (supportsStdMask) {
+        curtainRef.current.style.maskPosition = posStr;
+      } else {
+        curtainRef.current.style.setProperty("-webkit-mask-position", posStr);
+      }
     };
 
     const finishEarly = () => {
@@ -599,6 +618,7 @@ export function SiteLoader() {
           ref={curtainRef}
           data-glass-skip=""
           className="pointer-events-auto fixed inset-0 z-[9991] overflow-hidden bg-background"
+          style={{ contain: "strict", willChange: "mask-position" }}
         >
           {/* Subtle architectural blueprint rails echoing HeroSection */}
           <div className="relative mx-auto flex h-full w-[calc(100%-1.5rem)] max-w-[1320px] items-center justify-center border-x border-rail sm:w-[calc(100%-3rem)]">
@@ -645,7 +665,7 @@ export function SiteLoader() {
       <canvas
         ref={canvasRef}
         data-glass-skip=""
-        className="pointer-events-none fixed top-0 left-0 z-[9995] m-0"
+        className="pointer-events-none fixed top-0 left-0 z-[9995] m-0 will-change-transform"
       />
     </div>
   );

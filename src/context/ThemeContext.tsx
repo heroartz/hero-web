@@ -13,6 +13,7 @@ import type { ThemeMode } from "@/types/portfolio";
 import {
   sweepFrom,
   sweepPage,
+  warmBand,
   type SweepLook,
 } from "@/components/liquid-glass/glass-sweep";
 
@@ -124,7 +125,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     applyThemeToDom(resolved);
     setMounted(true);
 
+    // Pre-compile the theme sweep WebGL band shader on idle after initial load finishes
+    const warmTimer = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(() => warmBand(), { timeout: 2000 });
+      } else {
+        warmBand();
+      }
+    }, 3200);
+
     return () => {
+      window.clearTimeout(warmTimer);
       if (fallbackTimerRef.current !== null) {
         window.clearTimeout(fallbackTimerRef.current);
       }

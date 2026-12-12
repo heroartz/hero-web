@@ -40,11 +40,15 @@ export function AudioTrackCard({ project, onInspect }: AudioTrackCardProps) {
     audioEngine.getSnapshot()
   );
 
-  useEffect(() => {
-    return audioEngine.subscribe(setSnap);
-  }, []);
-
   const { audio } = project;
+
+  useEffect(() => {
+    return audioEngine.subscribe((next) => {
+      setSnap((prev) =>
+        next.trackId === audio.id || prev.trackId === audio.id ? next : prev
+      );
+    });
+  }, [audio.id]);
   const isCurrentTrack = snap.trackId === audio.id;
   const isPlaying = isCurrentTrack && snap.isPlaying;
   const progress = isCurrentTrack ? snap.progress : 0;
@@ -94,10 +98,9 @@ export function AudioTrackCard({ project, onInspect }: AudioTrackCardProps) {
           }}
         />
 
-        {/* Real WebGL2 Frosted GlassCard holding the mini player */}
+        {/* Real WebGL2 Frosted GlassCard holding the mini player (static backdrop behind card needs no per-frame DOM re-snapshot) */}
         <GlassCard
           blur={4}
-          live={isPlaying}
           className="w-full rounded-lg p-4"
         >
           {/* Top track metadata */}
@@ -156,9 +159,9 @@ export function AudioTrackCard({ project, onInspect }: AudioTrackCardProps) {
               return (
                 <span
                   key={idx}
-                  className="flex-1 rounded-xs transition-[height,opacity] duration-150"
+                  className="h-full flex-1 origin-bottom rounded-xs transition-opacity duration-150 will-change-transform"
                   style={{
-                    height: `${heightPct}%`,
+                    transform: `scaleY(${(heightPct / 100).toFixed(3)})`,
                     backgroundColor: isPlayed
                       ? audio.synthPreset.accentColor
                       : "currentColor",
