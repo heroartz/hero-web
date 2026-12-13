@@ -6,20 +6,20 @@
     <title>Caner Kaya — Grafik Tasarımcı, UI/UX Tasarımcısı &amp; Prodüktör</title>
     <meta
       name="description"
-      content="Görsel İletişim, Dijital Ürün Deneyimi ve Ses/Medya Prodüksiyonu disiplinlerini gerçek WebGL2 Liquid Glass UI tasarım diliyle buluşturan kişisel portfolyo."
+      content="Arayüz tasarımı, grafik tasarım ve müzik prodüksiyonu portfolyosu."
     />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://i.ytimg.com" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@600;700;800&family=Unbounded:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@700&display=swap"
       rel="stylesheet"
     />
 
     <link data-trunk rel="css" href="styles/output.css" />
     <link data-trunk rel="copy-dir" href="public/images" />
-    <link data-trunk rel="copy-file" href="public/glass-runtime.js" />
-    <link data-trunk rel="rust" data-wasm-opt="0" />
+    <link data-trunk rel="copy-dir" href="public/glass" />
 
     <script>
       (function () {
@@ -44,7 +44,8 @@
         } catch (e) {}
       })();
     </script>
-    <script src="/glass-runtime.js"></script>
+    <script type="module" src="/glass/index.js"></script>
+    <link data-trunk rel="rust" data-wasm-opt="z" />
   </head>
   <body
     class="bg-background text-foreground antialiased selection:bg-[#3291ff]/20 selection:text-foreground"

@@ -2,5 +2,6 @@
 /dist
 node_modules
 styles/output.css
+public/glass
 public/glass-runtime.js
 .env*.local

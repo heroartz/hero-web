@@ -17,70 +17,16 @@ import {
   type Rgb,
   type Spring,
 } from './engine'
-import { sweepFrom, sweepPage, warmBand, type SweepLook } from './glass-sweep'
 
 export type GlassMaterial = 'clear' | 'tinted'
 
-export type GlassOptics = {
-  tintColor?: string
-  borderColor?: string
-  borderAlpha?: number
-  borderWidth?: number
-  outlineColor?: string
-  outlineAlpha?: number
-  outlineWidth?: number
-  frostMix?: number
-  frostEdge?: number
-  saturation?: number
-  clearBlur?: number
-  clearBlurEdge?: number
-  refraction?: number
-  bendMode?: 'edge' | 'radial' | 'bezel'
-  bendDepth?: number
-  bendCurve?: number
-  dispersion?: number
-  magnify?: number
-  zoom?: number
-  rimShine?: number
-  light?: number
-  rim?: number
-  rimWidth?: number
-  bevel?: number
-  fresnel?: number
-  inner?: number
-  reflection?: number
-  caustic?: number
-  mirror?: number
-  cursorLight?: boolean
-  shadow?: number
-  shadowSoftness?: number
-  shadowOffset?: number
-  shadowFlush?: boolean
-  dark?: {
-    tint?: number
-    tintColor?: string
-    borderColor?: string
-    borderAlpha?: number
-    outlineColor?: string
-    outlineAlpha?: number
-  }
-}
-
 export type LayerMountOptions = {
   material?: GlassMaterial
-  preset?: 'button' | 'card'
   tint?: number
   blur?: number
   swell?: boolean
   pull?: boolean
   live?: boolean
-}
-
-export type BadgeMountOptions = {
-  text: string
-  dotColor?: string
-  speed?: number
-  tint?: number
 }
 
 const PRESS_SCALE = 1.08
@@ -92,35 +38,6 @@ const PULSE = 0.16
 const NOD_AT = 0.15
 const PULSE_KICK = { x: 24, y: 20 }
 const PULSE_BEND = { amount: 0.5, in: 30, out: 5, even: 4, back: 12 }
-
-const CARD_OPTICS: GlassOptics = {
-  bendMode: 'radial',
-  borderColor: '#000000',
-  borderAlpha: 0,
-  borderWidth: 0.95,
-  outlineColor: '#000000',
-  outlineAlpha: 0,
-  outlineWidth: 0.1,
-  frostMix: 1,
-  frostEdge: 1,
-  saturation: 1.5,
-  refraction: 1,
-  bendDepth: 0.7,
-  bendCurve: 12,
-  dispersion: 0,
-  magnify: 0,
-  light: 0,
-  cursorLight: false,
-  shadow: 0,
-  dark: {
-    tintColor: '#282828',
-    tint: 0.62,
-    borderColor: '#ffffff',
-    borderAlpha: 0.45,
-    outlineColor: '#000000',
-    outlineAlpha: 0.17,
-  },
-}
 
 const GLASS_CSS = `
 ${TEMPO_CSS}
@@ -159,23 +76,13 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
   const engine = getGlassEngine()
   if (!host || !ctx || !engine) return () => {}
 
-  const isCard = opts.preset === 'card'
   const material: GlassMaterial = opts.material ?? 'clear'
   const clear = material === 'clear'
-  const swell = opts.swell ?? !isCard
-  const pull = opts.pull ?? !isCard
+  const swell = opts.swell ?? true
+  const pull = opts.pull ?? true
   const live = opts.live ?? false
-  const tint = opts.tint ?? (isCard ? 0.85 : 0.4)
-  const blur = opts.blur ?? (isCard ? 3 : 0)
-  const optics: GlassOptics | undefined = isCard
-    ? {
-        ...CARD_OPTICS,
-        dark: {
-          ...CARD_OPTICS.dark,
-          tint: opts.tint ?? CARD_OPTICS.dark!.tint,
-        },
-      }
-    : undefined
+  const tint = opts.tint ?? 0.4
+  const blur = opts.blur ?? 0
 
   let w = 0
   let h = 0
@@ -185,7 +92,6 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
   let border: [Rgb, Rgb] | null = null
   let borderAlpha = 1
   let outline: { color: Rgb; alpha: number } | null = null
-  let darkGlass = false
   let colorT = 1
   let sampled = false
   let surface: Rgb = [1, 1, 1]
@@ -320,24 +226,16 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
         surface = [s[0], s[1], s[2]]
 
         if (clear) {
-          const o = optics
           const luminance = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2]
-          const custom =
-            o?.tintColor ||
-            getComputedStyle(host).getPropertyValue('--glass-tint').trim() ||
-            (luminance > 0.5 ? '' : (o?.dark?.tintColor ?? ''))
+          const custom = style.getPropertyValue('--glass-tint').trim()
           const t = custom ? engine.resolveColor(custom) : null
           const tc: Rgb = t ? [t[0], t[1], t[2]] : luminance > 0.5 ? [1, 1, 1] : [0, 0, 0]
           const tone = 0.2126 * tc[0] + 0.7152 * tc[1] + 0.0722 * tc[2] > 0.5 ? 'light' : 'dark'
           if (host.dataset.glassTone !== tone) host.dataset.glassTone = tone
-          darkGlass = tone === 'dark'
           color = [tc, tc]
-          const line = darkGlass ? { ...o, ...o?.dark } : o
-          const bc = line?.borderColor && (line.borderAlpha ?? 0) > 0 ? engine.resolveColor(line.borderColor) : null
-          border = bc ? [[bc[0], bc[1], bc[2]], [bc[0], bc[1], bc[2]]] : null
-          borderAlpha = bc ? clamp((line?.borderAlpha ?? 0) * bc[3]) : 1
-          const oc = (line?.outlineAlpha ?? 0) > 0 ? engine.resolveColor(line?.outlineColor || '#000000') : null
-          outline = oc ? { color: [oc[0], oc[1], oc[2]], alpha: clamp((line?.outlineAlpha ?? 0) * oc[3]) } : null
+          border = null
+          borderAlpha = 1
+          outline = null
           colorT = 1
           sampled = true
         } else {
@@ -390,11 +288,9 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
       const py = view.pulled?.sy ?? 1
       const most = px === 1 && py === 1 ? 0 : Math.max(w, h) <= PULL.smallUntil ? PULL.smallStretchMax : PULL.stretchMax
       const melt = swell ? Math.ceil(cohesionSoftness(h) / 4) + 3 : 0
-      const o = optics
-      const cast = (o?.shadow ?? 1) > 0
       const padX = Math.max(8, Math.ceil(reach * (1 + most) - w / 2 + 2), melt)
       const padTop = Math.max(10, Math.ceil(hy * (1 + most) - h / 2 + 2), melt)
-      const padBottom = !cast ? padTop : Math.round(h * 0.88 + 4)
+      const padBottom = Math.round(h * 0.88 + 4)
 
       const origin = `${padX + w / 2}px ${padTop + h / 2}px`
       const undo = px === 1 && py === 1 ? '' : `${(1 / px).toFixed(6)} ${(1 / py).toFixed(6)}`
@@ -409,7 +305,6 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
       const bevel = lerp(DESIGN_HEIGHT * 0.42, 62, pc)
       const radius = corner === null ? 999 : corner * (hy / (h / 2))
       const each = corners ? (corners.map((r) => r * (hy / (h / 2))) as [number, number, number, number]) : undefined
-      const strength = Math.max(clamp(o?.light ?? 1, 0, 3), 1e-4)
       const bridge = h * 0.34 * py * smooth(0, 0.15, t) * (1 - smooth(0.8, 1, t))
       const dip = Math.hypot(hy * py, (dropPull * k * px) / 2) - hy * py
 
@@ -434,33 +329,19 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
                 k: lerp(bridge, Math.min(bridge, 4 * dip), closing),
               }
             : undefined,
-        bevel: (corner === null ? bevel : Math.min(bevel, (radius / unit) * 1.2)) * Math.max(0.05, o?.bevel ?? 1),
-        band: corner === null || hasDroplet ? undefined : bevel * 0.35 * Math.max(0.05, o?.bendDepth ?? 1),
-        shadow: (0.12 * lerp(0.55, 1, pc) * Math.max(0, o?.shadow ?? 1)) / strength,
-        shadowSoftness: 34 * lerp(0.6, 1, pc) * Math.max(0.05, o?.shadowSoftness ?? 1),
-        shadowOffset: 22 * lerp(0.5, 1, pc) * Math.max(0, o?.shadowOffset ?? 1),
-        strength,
-        tune: o && {
-          rim: o.rim,
-          rimWidth: o.rimWidth,
-          fresnel: o.fresnel,
-          inner: o.inner,
-          reflection: o.reflection,
-          caustic: o.caustic,
-          mirror: o.mirror,
-          bendCurve: o.bendCurve,
-          bendDepth: o.bendDepth,
-          saturation: o.saturation,
-          frostEdge: o.frostEdge,
-        },
+        bevel: corner === null ? bevel : Math.min(bevel, (radius / unit) * 1.2),
+        band: corner === null || hasDroplet ? undefined : bevel * 0.35,
+        shadow: 0.12 * lerp(0.55, 1, pc),
+        shadowSoftness: 34 * lerp(0.6, 1, pc),
+        shadowOffset: 22 * lerp(0.5, 1, pc),
+        strength: 1,
         color: mixRgb(color[0], color[1], colorT),
         border: border ? mixRgb(border[0], border[1], colorT) : undefined,
         borderAlpha: clear ? borderAlpha : undefined,
-        borderWidth: clear ? o?.borderWidth : undefined,
-        outline: clear && outline ? { ...outline, width: Math.max(0, o?.outlineWidth ?? 1) } : undefined,
+        outline: clear && outline ? { ...outline, width: 1 } : undefined,
         surface,
         edgeClear: 0.2,
-        cursorLight: o?.cursorLight ?? true,
+        cursorLight: true,
         pointerLight: true,
         reflection: !clear
           ? undefined
@@ -536,15 +417,13 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
                 page.read = read
                 return again || recoloured || shifted
               },
-              refract: lerp(44, 37, pc) * Math.max(0, o?.refraction ?? 1),
-              magnify: Math.max(0, o?.magnify ?? 0),
-              dispersion: Math.max(0, o?.dispersion ?? 0.12),
-              blurCenter: Math.max(0, o?.clearBlur ?? 0.35),
-              blurEdge: Math.max(0, o?.clearBlurEdge ?? 2.2),
-              frost: clamp(darkGlass ? (o?.dark?.tint ?? tint) : tint),
+              refract: lerp(44, 37, pc),
+              magnify: 0,
+              dispersion: 0.12,
+              blurCenter: 0.35,
+              blurEdge: 2.2,
+              frost: clamp(tint),
               blur,
-              blurMix: o?.frostMix,
-              radial: o?.bendMode === 'radial' ? 0.065 * Math.max(0, o?.refraction ?? 1) : undefined,
             }
           : undefined,
         screenX: rect.left + rect.width / 2,
@@ -641,7 +520,7 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
   themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
 
   const onScroll = () => {
-    if (!clear) return
+    if (!clear || !view.visible) return
     view.repaint = true
     engine.wake()
   }
@@ -675,8 +554,6 @@ const TRAVEL_W = 0.12
 const TRAVEL_H = 0.35
 const HOLD = 100
 const GRACE = 80
-const HOVER_SPEED = 3.5
-const HOVER_ACCEL = 1.6
 
 type LensBox = { x: number; y: number; w: number; h: number; r: number | null }
 
@@ -1187,290 +1064,68 @@ function mountLens(canvas: HTMLCanvasElement): () => void {
   }
 }
 
-// --- GlassBadge (verbatim flowing marquee glass drop) ---
-function mountBadge(canvas: HTMLCanvasElement, opts: BadgeMountOptions): () => void {
-  ensureGlassStyles()
-  const host = canvas.parentElement
-  const ctx = canvas.getContext('2d')
-  const engine = getGlassEngine()
-  if (!host || !ctx || !engine) return () => {}
+// --- Lazy-loaded WebGL2 Sweep / Distortion Wave chunk ---
+type SweepRuntime = typeof import('./sweep-runtime')
+let sweepMod: SweepRuntime | null = null
+let sweepPromise: Promise<SweepRuntime> | null = null
 
-  const text = opts.text
-  const speed = opts.speed ?? 0.4
-  const tint = opts.tint ?? 0.82
-  const dotColor = opts.dotColor
-
-  let w = 0
-  let h = 0
-  let surface: Rgb = [1, 1, 1]
-  let paint = '#3291ff'
-  let ink = 'white'
-  let dot = 'white'
-  let font = '600 12px sans-serif'
-  let offset = 0
-  let still = false
-  let rate = 1
-  let hovered = false
-  const snap = { small: document.createElement('canvas'), stale: true, at: 0 }
-
-  const measure = () => {
-    w = host.offsetWidth
-    h = host.offsetHeight
-    const s = engine.resolveColor(surfaceColorOf(host.parentElement))
-    surface = [s[0], s[1], s[2]]
-    const had = 'glassReady' in host.dataset
-    if (had) delete host.dataset.glassReady
-    const st = getComputedStyle(host)
-    const p = engine.resolveColor(st.backgroundColor)
-    if (had) host.dataset.glassReady = ''
-    paint = rgbCss([p[0], p[1], p[2]])
-    ink = st.color
-    dot = dotColor ?? st.color
-    font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`
-    snap.stale = true
+function loadSweep(): Promise<SweepRuntime> {
+  if (sweepMod) return Promise.resolve(sweepMod)
+  if (!sweepPromise) {
+    sweepPromise = import('./sweep-runtime').then((m) => {
+      sweepMod = m
+      return m
+    })
   }
-
-  const view: GlassView = {
-    canvas,
-    ctx,
-    dirty: true,
-    visible: false,
-    step: (dt, reduced) => {
-      still = reduced
-      if (reduced || !view.visible) return false
-      rate += ((hovered ? HOVER_SPEED : 1) - rate) * Math.min(1, dt * HOVER_ACCEL)
-      offset += dt * speed * rate
-      return true
-    },
-    lens: (refresh) => {
-      if (refresh || !w) measure()
-      if (w < 2 || h < 2) return null
-      const padX = 6
-      const padTop = 8
-      const padBottom = Math.round(h * 0.9 + 6)
-      const box = host.getBoundingClientRect()
-      return {
-        left: -padX,
-        top: -padTop,
-        width: w + 2 * padX,
-        height: h + padTop + padBottom,
-        unit: h / OPTION_UNITS,
-        cx: padX + w / 2,
-        cy: padTop + h / 2,
-        hx: w / 2,
-        hy: h / 2,
-        radius: 999,
-        bodyX: 0,
-        bevel: OPTION_UNITS * 0.42,
-        shadow: 0.1,
-        shadowSoftness: 30 * OPTICS,
-        shadowOffset: 12 * OPTICS,
-        strength: 1,
-        color: surface,
-        surface,
-        edgeClear: 0,
-        refraction: {
-          paint: (back) => {
-            const dpr = back.getTransform().a
-            back.translate(padX, padTop)
-            const now = performance.now()
-            const W = back.canvas.width
-            const H = back.canvas.height
-            if (snap.stale || now - snap.at > 500) {
-              snap.stale = false
-              snap.at = now
-              const sw = Math.max(1, Math.round(W / 4))
-              const sh = Math.max(1, Math.round(H / 4))
-              snap.small.width = sw
-              snap.small.height = sh
-              const sc = snap.small.getContext('2d')
-              if (sc) {
-                sc.setTransform(dpr / 4, 0, 0, dpr / 4, (padX * dpr) / 4, (padTop * dpr) / 4)
-                sc.fillStyle = rgbCss(surface)
-                sc.fillRect(-padX, -padTop, W, H)
-                const root = host.offsetParent ?? document.body
-                drawDom(sc, root, {
-                  origin: { left: box.left, top: box.top },
-                  region: { left: box.left - padX, top: box.top - padTop, right: box.right + padX, bottom: box.bottom + padBottom },
-                  skip: (el) => el === host,
-                  onStale: () => {
-                    snap.stale = true
-                    view.dirty = true
-                    engine.wake()
-                  },
-                })
-              }
-            }
-            back.save()
-            back.setTransform(1, 0, 0, 1, 0, 0)
-            back.imageSmoothingQuality = 'high'
-            back.drawImage(snap.small, 0, 0, W, H)
-            back.restore()
-            back.globalAlpha = tint
-            back.fillStyle = paint
-            back.fillRect(-padX, -padTop, w + 2 * padX, h + padTop + padBottom)
-            back.globalAlpha = 1
-            back.font = font
-            back.textBaseline = 'middle'
-            back.fillStyle = ink
-            const mid = h / 2 + 0.5
-            if (still) {
-              back.textAlign = 'center'
-              back.fillText(text, w / 2, mid)
-              return
-            }
-            const tw = back.measureText(text).width + 12
-            back.textAlign = 'left'
-            for (let x = -((offset % 1) * tw) - tw; x < w + tw; x += tw) {
-              back.fillStyle = ink
-              back.fillText(text, x + 6, mid)
-              back.fillStyle = dot
-              back.fillRect(x - 2, h / 2 - 1.5, 4, 4)
-            }
-          },
-          refract: 22 * OPTICS,
-          magnify: 0.1,
-          dispersion: 0.12,
-          blurCenter: 0,
-          blurEdge: 2.2,
-          frost: 0,
-        },
-        cursorLight: true,
-        pointerLight: true,
-        screenX: box.left + w / 2,
-        screenY: box.top + h / 2,
-      }
-    },
-    drawn: () => {
-      host.dataset.glassReady = ''
-    },
-    lost: () => {
-      delete host.dataset.glassReady
-    },
-  }
-
-  const dirty = () => {
-    view.dirty = true
-    engine.wake()
-  }
-  const io = new IntersectionObserver(([entry]) => {
-    view.visible = entry.isIntersecting
-    dirty()
-  })
-  io.observe(host)
-  const ro = new ResizeObserver(dirty)
-  ro.observe(host)
-  const parent = host.offsetParent
-  if (parent) ro.observe(parent)
-  const enter = (e: Event) => {
-    if ((e as PointerEvent).pointerType === 'mouse') hovered = true
-  }
-  const leave = () => {
-    hovered = false
-  }
-  parent?.addEventListener('pointerenter', enter)
-  parent?.addEventListener('pointerleave', leave)
-  engine.add(view)
-
-  return () => {
-    engine.remove(view)
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-    io.disconnect()
-    ro.disconnect()
-    parent?.removeEventListener('pointerenter', enter)
-    parent?.removeEventListener('pointerleave', leave)
-    delete host.dataset.glassReady
-  }
-}
-
-// --- Exact Theme Sweep Band from ThemeContext.tsx ---
-const THEME_SWEEP_TURN = {
-  look: 'band' as SweepLook,
-  gather: 620,
-  hold: 1,
-  strike: 1,
-  snap: 440,
-  release: 220,
-  run: 2700,
-  tight: 28,
-  curve: 0.12,
-  alpha: 1.1,
-  brightness: 1.15,
-  dim: 1.15,
-  swell: 0.15,
-  tones: 0,
-  soft: 1.2,
-  dusk: 0.09,
-}
-
-const THEME_PALETTES = {
-  dark: {
-    a: [0.6845, 0.4668, 0.5485] as [number, number, number],
-    b: [0.3523, 0.3275, 0.4449] as [number, number, number],
-    c: [0.5, 0.5, 0.5] as [number, number, number],
-    d: [0.8777, 0.2144, 0.525] as [number, number, number],
-  },
-  light: {
-    a: [0.2145, 0.5587, 0.8347] as [number, number, number],
-    b: [0.258, 0.2285, 0.173] as [number, number, number],
-    c: [0.5, 0.5, 0.5] as [number, number, number],
-    d: [0.3511, 0.9302, 0.6401] as [number, number, number],
-  },
+  return sweepPromise
 }
 
 function sweepTheme(control: HTMLElement | null, nextTheme: 'dark' | 'light', onApply: () => void): boolean {
   if (!control) return false
-  const { at, keep, above } = sweepFrom(control, 'center')
-  return sweepPage({
-    at,
-    keep,
-    above,
-    from: 'top',
-    colors: null,
-    tune: {
-      ...THEME_SWEEP_TURN,
-      palette: THEME_PALETTES[nextTheme],
-    },
-    work: Promise.resolve(),
-    change: onApply,
-  })
+  if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  if (sweepMod) {
+    return sweepMod.sweepTheme(control, nextTheme, onApply)
+  }
+  loadSweep()
+    .then((mod) => {
+      if (!mod.sweepTheme(control, nextTheme, onApply)) onApply()
+    })
+    .catch(() => onApply())
+  return true
 }
 
-const SEND_SWEEP_BLUE = ['#0b3fb8', '#0a6cff', '#5aa9ff', '#d6e9ff']
-
 function sweepAction(control: HTMLElement | null, delayMs: number, onChange: () => void): boolean {
-  const work = new Promise<void>((resolve) => window.setTimeout(resolve, delayMs))
-  if (!control) {
-    work.then(onChange)
-    return false
+  if (sweepMod) {
+    return sweepMod.sweepAction(control, delayMs, onChange)
   }
-  const from = sweepFrom(control, 'center')
-  const played = sweepPage({
-    ...from,
-    colors: SEND_SWEEP_BLUE,
-    work,
-    change: onChange,
-  })
-  if (!played) {
-    work.then(onChange)
-  }
-  return played
+  const started = performance.now()
+  loadSweep()
+    .then((mod) => {
+      const remaining = Math.max(0, delayMs - (performance.now() - started))
+      mod.sweepAction(control, remaining, onChange)
+    })
+    .catch(() => window.setTimeout(onChange, delayMs))
+  return true
 }
 
 ensureGlassStyles()
 
 setTimeout(() => {
+  const warm = () => {
+    loadSweep()
+      .then((mod) => mod.warmBand())
+      .catch(() => {})
+  }
   if (typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(() => warmBand(), { timeout: 2000 })
+    window.requestIdleCallback(warm, { timeout: 2000 })
   } else {
-    warmBand()
+    warm()
   }
 }, 2400)
 
 ;(window as unknown as Record<string, unknown>).__liquidGlass = {
   mountLayer,
   mountLens,
-  mountBadge,
   sweepTheme,
   sweepAction,
 }

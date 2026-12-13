@@ -1,5 +1,8 @@
-use leptos::ev;
+use std::cell::Cell;
+use std::rc::Rc;
+
 use leptos::prelude::*;
+use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 
 use crate::app::use_app_state;
@@ -27,7 +30,9 @@ pub fn Navbar() -> impl IntoView {
                 .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
             {
                 if (el.offset_top() as f64) <= y {
-                    active_section.set(id);
+                    if active_section.get_untracked() != id {
+                        active_section.set(id);
+                    }
                     break;
                 }
             }
@@ -36,10 +41,48 @@ pub fn Navbar() -> impl IntoView {
 
     Effect::new(move |_| {
         update_scroll();
-    });
+        let Some(win) = web_sys::window() else {
+            return;
+        };
 
-    let _scroll_handle = window_event_listener(ev::scroll, move |_| {
-        update_scroll();
+        let raf_pending = Rc::new(Cell::new(false));
+        let raf_done = raf_pending.clone();
+        let raf_cb = Rc::new(Closure::<dyn FnMut()>::new(move || {
+            raf_done.set(false);
+            update_scroll();
+        }));
+
+        let raf_cb_ref = raf_cb.clone();
+        let win_clone = win.clone();
+        let on_scroll = Closure::<dyn FnMut(web_sys::Event)>::new(move |_: web_sys::Event| {
+            if raf_pending.get() {
+                return;
+            }
+            raf_pending.set(true);
+            if win_clone
+                .request_animation_frame(raf_cb_ref.as_ref().as_ref().unchecked_ref())
+                .is_err()
+            {
+                raf_pending.set(false);
+            }
+        });
+
+        let opts = web_sys::AddEventListenerOptions::new();
+        opts.set_passive(true);
+        let _ = win.add_event_listener_with_callback_and_add_event_listener_options(
+            "scroll",
+            on_scroll.as_ref().unchecked_ref(),
+            &opts,
+        );
+
+        let cleanup_pack = send_wrapper::SendWrapper::new((win, on_scroll, raf_cb));
+        on_cleanup(move || {
+            let (win, on_scroll, _raf_cb) = cleanup_pack.take();
+            let _ = win.remove_event_listener_with_callback(
+                "scroll",
+                on_scroll.as_ref().unchecked_ref(),
+            );
+        });
     });
 
     let dict = move || dictionary(state.locale.get());

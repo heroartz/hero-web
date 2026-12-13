@@ -13,14 +13,6 @@ fn ProjectBlock(
     let state = use_app_state();
     let tools_line = project.tools.join(", ");
 
-    let (img_src, img_position) = match project.media {
-        ProjectMedia::Image { src, .. } => (src.to_string(), "object-top"),
-        ProjectMedia::YouTube(yt) => (
-            format!("https://i.ytimg.com/vi/{}/maxresdefault.jpg", yt.video_id),
-            "object-center",
-        ),
-    };
-
     view! {
         <button
             type="button"
@@ -28,15 +20,41 @@ fn ProjectBlock(
             class="group block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         >
             <div class="aspect-[16/10] w-full overflow-hidden rounded-lg border border-border bg-stage">
-                <img
-                    src=img_src
-                    alt=move || project.title.get(state.locale.get())
-                    loading="lazy"
-                    class=format!(
-                        "h-full w-full object-cover {} transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.02]",
-                        img_position
-                    )
-                />
+                {match project.media {
+                    ProjectMedia::Image { src, .. } => view! {
+                        <img
+                            src=src
+                            alt=move || project.title.get(state.locale.get())
+                            width="1440"
+                            height="740"
+                            loading="lazy"
+                            decoding="async"
+                            class="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                        />
+                    }
+                    .into_any(),
+                    ProjectMedia::YouTube(yt) => {
+                        let webp_src =
+                            format!("https://i.ytimg.com/vi_webp/{}/maxresdefault.webp", yt.video_id);
+                        let jpg_src =
+                            format!("https://i.ytimg.com/vi/{}/maxresdefault.jpg", yt.video_id);
+                        view! {
+                            <picture>
+                                <source srcset=webp_src type="image/webp" />
+                                <img
+                                    src=jpg_src
+                                    alt=move || project.title.get(state.locale.get())
+                                    width="1280"
+                                    height="720"
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                                />
+                            </picture>
+                        }
+                        .into_any()
+                    }
+                }}
             </div>
 
             <div class="mt-4 flex items-baseline justify-between gap-4">

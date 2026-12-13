@@ -396,7 +396,7 @@ pub const PROJECTS: &[Project] = &[
             },
         ],
         media: ProjectMedia::Image {
-            src: "/images/nodesty-preview.png",
+            src: "/images/nodesty-preview.webp",
             live_url: "https://nodesty.com",
             display_host: "nodesty.com",
         },

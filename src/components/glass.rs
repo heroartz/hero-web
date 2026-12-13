@@ -90,7 +90,6 @@ pub fn sweep_action(
 #[component]
 pub fn GlassLayer(
     #[prop(default = "clear")] material: &'static str,
-    #[prop(default = "button")] preset: &'static str,
     #[prop(optional)] tint: Option<f64>,
     #[prop(optional)] blur: Option<f64>,
     #[prop(optional)] swell: Option<bool>,
@@ -114,7 +113,6 @@ pub fn GlassLayer(
 
         let opts = js_sys::Object::new();
         let _ = js_sys::Reflect::set(&opts, &"material".into(), &JsValue::from_str(material));
-        let _ = js_sys::Reflect::set(&opts, &"preset".into(), &JsValue::from_str(preset));
         if let Some(t) = tint {
             let _ = js_sys::Reflect::set(&opts, &"tint".into(), &JsValue::from_f64(t));
         }

@@ -10,7 +10,8 @@ use crate::data::{dictionary, Project, ProjectMedia, PROJECTS};
 pub fn ProjectModal(selected: RwSignal<Option<&'static Project>>) -> impl IntoView {
     let state = use_app_state();
     let scroll_ref = NodeRef::<html::Div>::new();
-    let progress = RwSignal::new(0.0_f64);
+    let progress_bar_ref = NodeRef::<html::Div>::new();
+    let last_progress = StoredValue::new(-1.0_f64);
     let dict = move || dictionary(state.locale.get());
 
     Effect::new(move |_| {
@@ -24,7 +25,10 @@ pub fn ProjectModal(selected: RwSignal<Option<&'static Project>>) -> impl IntoVi
                 .set_property("overflow", if current.is_some() { "hidden" } else { "" });
         }
         if current.is_some() {
-            progress.set(0.0);
+            last_progress.set_value(0.0);
+            if let Some(bar) = progress_bar_ref.get() {
+                let _ = web_sys::HtmlElement::style(&bar).set_property("transform", "scaleX(0)");
+            }
             if let Some(el) = scroll_ref.get() {
                 el.set_scroll_top(0);
             }
@@ -101,9 +105,10 @@ pub fn ProjectModal(selected: RwSignal<Option<&'static Project>>) -> impl IntoVi
                             </div>
 
                             <div
+                                node_ref=progress_bar_ref
                                 aria-hidden="true"
                                 class="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left bg-brand will-change-transform"
-                                style=move || format!("transform: scaleX({:.4});", progress.get())
+                                style="transform: scaleX(0);"
                             />
                         </header>
 
@@ -117,7 +122,15 @@ pub fn ProjectModal(selected: RwSignal<Option<&'static Project>>) -> impl IntoVi
                                     } else {
                                         0.0
                                     };
-                                    progress.set(ratio);
+                                    if (ratio - last_progress.get_value()).abs() > 0.0005 {
+                                        last_progress.set_value(ratio);
+                                        if let Some(bar) = progress_bar_ref.get() {
+                                            let _ = web_sys::HtmlElement::style(&bar).set_property(
+                                                "transform",
+                                                &format!("scaleX({ratio:.4})"),
+                                            );
+                                        }
+                                    }
                                 }
                             }
                             class="flex-1 overflow-y-auto overscroll-contain"
@@ -213,6 +226,9 @@ pub fn ProjectModal(selected: RwSignal<Option<&'static Project>>) -> impl IntoVi
                                             <img
                                                 src=src
                                                 alt=project.title.get(locale)
+                                                width="1440"
+                                                height="740"
+                                                decoding="async"
                                                 class="w-full object-cover object-top"
                                             />
                                         }

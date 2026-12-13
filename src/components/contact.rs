@@ -47,13 +47,13 @@ pub fn ContactSection() -> impl IntoView {
 
     let handle_submit = move |ev: web_sys::SubmitEvent| {
         ev.prevent_default();
-        if matches!(status.get(), FormStatus::Submitting | FormStatus::Sent) {
+        if matches!(status.get_untracked(), FormStatus::Submitting | FormStatus::Sent) {
             return;
         }
         touched.set(true);
-        let n = name.get();
-        let em = email.get();
-        let msg = message.get();
+        let n = name.get_untracked();
+        let em = email.get_untracked();
+        let msg = message.get_untracked();
         if n.trim().is_empty()
             || em.trim().is_empty()
             || !em.contains('@')
@@ -155,7 +155,7 @@ pub fn ContactSection() -> impl IntoView {
                                         prop:value=move || name.get()
                                         on:input=move |ev| {
                                             name.set(event_target_value(&ev));
-                                            if status.get() == FormStatus::Error {
+                                            if status.get_untracked() == FormStatus::Error {
                                                 status.set(FormStatus::Idle);
                                             }
                                         }
@@ -179,7 +179,7 @@ pub fn ContactSection() -> impl IntoView {
                                         prop:value=move || email.get()
                                         on:input=move |ev| {
                                             email.set(event_target_value(&ev));
-                                            if status.get() == FormStatus::Error {
+                                            if status.get_untracked() == FormStatus::Error {
                                                 status.set(FormStatus::Idle);
                                             }
                                         }
@@ -252,7 +252,7 @@ pub fn ContactSection() -> impl IntoView {
                                     prop:value=move || message.get()
                                     on:input=move |ev| {
                                         message.set(event_target_value(&ev));
-                                        if status.get() == FormStatus::Error {
+                                        if status.get_untracked() == FormStatus::Error {
                                             status.set(FormStatus::Idle);
                                         }
                                     }
