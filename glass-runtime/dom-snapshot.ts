@@ -513,9 +513,12 @@ function drawText(
   // The page shows the transformed text. Upper and lower case follow the page's
   // language (Turkish i → İ); browsers capitalise without it.
   const transform = style.textTransform
-  if (transform === 'uppercase') text = text.toLocaleUpperCase(lang)
-  else if (transform === 'lowercase') text = text.toLocaleLowerCase(lang)
-  else if (transform === 'capitalize') text = text.replace(/(^|\s)(\S)/g, (_, gap: string, letter: string) => gap + letter.toUpperCase())
+  const applyTransform = (s: string) => {
+    if (transform === 'uppercase') return s.toLocaleUpperCase(lang)
+    if (transform === 'lowercase') return s.toLocaleLowerCase(lang)
+    if (transform === 'capitalize') return s.replace(/(^|\s)(\S)/g, (_, gap: string, letter: string) => gap + letter.toUpperCase())
+    return s
+  }
   const rtl = style.direction === 'rtl'
   ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
   if ('letterSpacing' in ctx) ctx.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing
@@ -527,26 +530,43 @@ function drawText(
   const ascent = metrics.fontBoundingBoxAscent
   const descent = metrics.fontBoundingBoxDescent
   const space = ctx.measureText(' ').width
-  // Fill each line with as many words as fit (a single line takes them all).
-  const words = text.split(' ')
-  let next = 0
-  lines.forEach((rect, i) => {
-    let line = ''
-    if (i === lines.length - 1) line = words.slice(next).join(' ')
-    else {
-      while (next < words.length) {
-        const candidate = line ? `${line} ${words[next]}` : words[next]
-        if (line && ctx.measureText(candidate).width > rect.width + 1) break
-        line = candidate
-        next++
+  // Map each word to the exact DOM line rect the browser laid it out on (matches text-wrap: balance, kerning, tracking).
+  const lineTexts: string[] = lines.map(() => '')
+  if (lines.length === 1) {
+    lineTexts[0] = applyTransform(text)
+  } else {
+    const wordRe = /\S+/g
+    let match: RegExpExecArray | null
+    while ((match = wordRe.exec(raw)) !== null) {
+      range.setStart(node, match.index)
+      range.setEnd(node, match.index + match[0].length)
+      const wr = range.getBoundingClientRect()
+      if (wr.width < 0.5 && wr.height < 0.5) continue
+      const wy = wr.top + wr.bottom
+      let best = 0
+      let bestDist = Infinity
+      for (let i = 0; i < lines.length; i++) {
+        const dist = Math.abs(wy - (lines[i].top + lines[i].bottom))
+        if (dist < bestDist) {
+          bestDist = dist
+          best = i
+        }
       }
+      const w = applyTransform(match[0])
+      lineTexts[best] = lineTexts[best] ? `${lineTexts[best]} ${w}` : w
     }
+  }
+  lines.forEach((rect, i) => {
+    const line = lineTexts[i]
     if (!line || !isVisible(rect)) return
+    const measured = ctx.measureText(line).width
     // A leading space takes room only after an inline neighbour (not at the start of a
     // block): then the line box is wider than its words, and the text starts further in.
-    const lead = i === 0 && !rtl && /^\s/.test(raw) && rect.width - ctx.measureText(line).width > space * 0.5 ? space : 0
+    const lead = i === 0 && !rtl && /^\s/.test(raw) && rect.width - measured > space * 0.5 ? space : 0
     const baseline = rect.top - originY + (rect.height - (ascent + descent)) / 2 + ascent
-    ctx.fillText(line, rect.left - originX + lead, baseline)
+    const x = rect.left - originX + lead
+    if (measured > rect.width + 0.5) ctx.fillText(line, x, baseline, rect.width)
+    else ctx.fillText(line, x, baseline)
   })
 }
 
