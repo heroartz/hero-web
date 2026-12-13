@@ -1,6 +1,6 @@
 # hero-web
 
-Personal portfolio of **Caner Kaya** (Graphic Designer, UI/UX Designer & Music Producer) — built with **Rust**, **Leptos**, **WebAssembly**, **Tailwind CSS v4**, and a custom **WebGL2 Liquid Glass** rendering layer.
+Personal portfolio of **Hero Artz** (Graphic Designer, UI/UX Designer & Music Producer) — built with **Rust**, **Leptos**, **WebAssembly**, **Tailwind CSS v4**, and a custom **WebGL2 Liquid Glass** rendering layer.
 
 ![Rust](https://img.shields.io/badge/Rust-2021-0b0b0c?style=flat-square&logo=rust&logoColor=white)
 ![Leptos](https://img.shields.io/badge/Leptos-0.7%20CSR-3291ff?style=flat-square)
@@ -18,7 +18,7 @@ Personal portfolio of **Caner Kaya** (Graphic Designer, UI/UX Designer & Music P
   - Flowing-marquee `GlassBadge` drops and radial-bend frosted `GlassCard` surfaces
   - Gooey metaball droplet merge + blue WebGL2 Distortion Wave on the contact form submit button
   - Cosine-palette light-band sweep on Dark / Light theme switch
-- **Portfolio & Case Study Sheet** — Full-viewport editorial case study modal with keyboard navigation (`Esc`, `←`, `→`), reading progress bar, live site preview (**Nodesty**), and inline YouTube playback (**What's New in Mineplex? — Music by Hero**).
+- **Portfolio & Case Study Sheet** — Full-viewport editorial case study modal with keyboard navigation (`Esc`, `←`, `→`), reading progress bar, live site preview.
 - **Bilingual & Theme-Aware** — Instant `TR / EN` switching and persisted `Light / Dark` theme with system preference detection.
 
 ---
