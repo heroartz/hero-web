@@ -160,7 +160,7 @@ pub fn Navbar() -> impl IntoView {
                 <a
                     href="/"
                     on:click=move |ev| on_nav_click(ev, None)
-                    class="font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-foreground transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    class="rounded-sm font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-foreground transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                     {move || dict().brand_name}
                 </a>
@@ -174,6 +174,13 @@ pub fn Navbar() -> impl IntoView {
                                     view! {
                                         <a
                                             href=href
+                                            aria-current=move || {
+                                                let is_active = match state.route.get() {
+                                                    Route::Home => active_section.get() == id,
+                                                    Route::Project(_) => id == "projects",
+                                                };
+                                                is_active.then_some("location")
+                                            }
                                             on:click=move |ev| on_nav_click(ev, Some(id))
                                             class=move || {
                                                 let is_active = match state.route.get() {
@@ -181,9 +188,9 @@ pub fn Navbar() -> impl IntoView {
                                                     Route::Project(_) => id == "projects",
                                                 };
                                                 if is_active {
-                                                    "text-sm font-medium text-foreground transition-colors"
+                                                    "rounded-sm py-1 text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                                 } else {
-                                                    "text-sm text-muted-foreground transition-colors hover:text-foreground"
+                                                    "rounded-sm py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                                 }
                                             }
                                         >
@@ -195,34 +202,36 @@ pub fn Navbar() -> impl IntoView {
                         }}
                     </div>
 
-                    <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3">
                         <div
                             role="group"
                             aria-label="Language"
-                            class="flex items-center gap-1.5 text-xs"
+                            class="flex items-center gap-0.5 text-xs"
                         >
                             <button
                                 type="button"
+                                aria-pressed=move || state.locale.get() == Locale::Tr
                                 on:click=move |_| state.set_locale(Locale::Tr)
                                 class=move || {
                                     if state.locale.get() == Locale::Tr {
-                                        "cursor-pointer font-semibold text-foreground"
+                                        "inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-md px-1.5 font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     } else {
-                                        "cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                                        "inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-md px-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     }
                                 }
                             >
                                 "TR"
                             </button>
-                            <span class="text-border-strong select-none">"/"</span>
+                            <span aria-hidden="true" class="text-border-strong select-none">"/"</span>
                             <button
                                 type="button"
+                                aria-pressed=move || state.locale.get() == Locale::En
                                 on:click=move |_| state.set_locale(Locale::En)
                                 class=move || {
                                     if state.locale.get() == Locale::En {
-                                        "cursor-pointer font-semibold text-foreground"
+                                        "inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-md px-1.5 font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     } else {
-                                        "cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                                        "inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-md px-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     }
                                 }
                             >
@@ -252,7 +261,7 @@ pub fn Navbar() -> impl IntoView {
                                     .and_then(|t| t.dyn_into::<web_sys::HtmlElement>().ok());
                                 state.toggle_theme(ctrl, ev.client_x() as f64, ev.client_y() as f64);
                             }
-                            class="inline-flex size-8 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            class="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <SunIcon class="size-4 dark:hidden" />
                             <MoonIcon class="hidden size-4 dark:block" />
@@ -269,7 +278,7 @@ pub fn Navbar() -> impl IntoView {
                                     dict().nav_menu
                                 }
                             }
-                            class="inline-flex size-8 cursor-pointer items-center justify-center text-foreground md:hidden"
+                            class="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
                         >
                             <Show
                                 when=move || mobile_open.get()

@@ -44,7 +44,7 @@ pub fn AboutProcessSection() -> impl IntoView {
                         </div>
 
                         <div class="mt-14">
-                            <h3 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                            <h3 class="text-xs font-medium text-muted-foreground">
                                 {move || dict().about_approach_title}
                             </h3>
 

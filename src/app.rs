@@ -319,11 +319,11 @@ pub fn App() -> impl IntoView {
         if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
             let title = match route {
                 Route::Home => match locale {
-                    Locale::Tr => "Hero Artz — Grafik Tasarımcı, UI/UX Tasarımcısı & Prodüktör".to_string(),
-                    Locale::En => "Hero Artz — Graphic Designer, UI/UX Designer & Producer".to_string(),
+                    Locale::Tr => "Hero Artz · Grafik Tasarımcı, UI/UX Tasarımcısı & Prodüktör".to_string(),
+                    Locale::En => "Hero Artz · Graphic Designer, UI/UX Designer & Producer".to_string(),
                 },
                 Route::Project(project) => {
-                    format!("{} — Hero Artz", project.title.get(locale))
+                    format!("{} · Hero Artz", project.title.get(locale))
                 }
             };
             doc.set_title(&title);
@@ -332,8 +332,17 @@ pub fn App() -> impl IntoView {
 
     view! {
         <div class="relative min-h-screen">
+            <a
+                href="#main-content"
+                class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-brand-solid focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-brand-foreground"
+            >
+                {move || match state.locale.get() {
+                    Locale::Tr => "Ana içeriğe geç",
+                    Locale::En => "Skip to main content",
+                }}
+            </a>
             <Navbar />
-            <main>
+            <main id="main-content" tabindex="-1" class="outline-none">
                 {move || match state.route.get() {
                     Route::Home => view! {
                         <>

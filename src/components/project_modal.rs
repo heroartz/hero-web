@@ -28,7 +28,7 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
                         state.navigate_home(Some("projects"));
                     }
                 }
-                class="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                class="inline-flex min-h-9 items-center gap-2 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
                 <ArrowLeftIcon class="size-4" />
                 <span>{move || dict().modal_back}</span>
@@ -50,7 +50,7 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
                             href=live_url
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-brand"
+                            class="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-sm text-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         >
                             <span>{move || dict().modal_visit_site}</span>
                             <ArrowUpRightIcon class="size-4" />
@@ -62,7 +62,7 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
                             href=yt.url
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-brand"
+                            class="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-sm text-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         >
                             <span>{move || dict().modal_watch_youtube}</span>
                             <ArrowUpRightIcon class="size-4" />
@@ -136,7 +136,7 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
 
             <div class="mt-12 grid grid-cols-1 gap-10 border-b border-border pb-12 md:grid-cols-2">
                 <section>
-                    <h2 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    <h2 class="text-xs font-medium text-muted-foreground">
                         {move || dict().modal_context}
                     </h2>
                     <p class="mt-3 text-sm leading-relaxed text-foreground/90 sm:text-base">
@@ -144,7 +144,7 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
                     </p>
                 </section>
                 <section>
-                    <h2 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    <h2 class="text-xs font-medium text-muted-foreground">
                         {move || dict().modal_approach}
                     </h2>
                     <p class="mt-3 text-sm leading-relaxed text-foreground/90 sm:text-base">
@@ -154,7 +154,7 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
             </div>
 
             <section class="border-b border-border py-12">
-                <h2 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <h2 class="text-xs font-medium text-muted-foreground">
                     {move || dict().modal_process}
                 </h2>
                 <div class="mt-6 divide-y divide-border">
@@ -178,7 +178,7 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
             </section>
 
             <section class="border-b border-border py-12">
-                <h2 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <h2 class="text-xs font-medium text-muted-foreground">
                     {move || dict().modal_deliverables}
                 </h2>
                 <ul class="mt-5 space-y-2.5 text-sm text-foreground">
@@ -187,8 +187,8 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
                         .iter()
                         .map(|item| {
                             view! {
-                                <li class="flex items-baseline gap-3">
-                                    <span class="text-muted-foreground">"—"</span>
+                                <li class="flex items-start gap-3">
+                                    <span aria-hidden="true" class="mt-2.5 h-px w-3 shrink-0 bg-border-strong" />
                                     <span>{move || item.get(state.locale.get())}</span>
                                 </li>
                             }
@@ -206,7 +206,7 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
                             state.navigate_project(next_project);
                         }
                     }
-                    class="group flex w-full cursor-pointer items-center justify-between gap-6 py-10 text-left"
+                    class="group flex w-full cursor-pointer items-center justify-between gap-6 rounded-sm py-10 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
                 >
                     <div>
                         <div class="text-xs text-muted-foreground">

@@ -102,14 +102,15 @@ pub fn ContactSection() -> impl IntoView {
                         <div class="border-b border-border pb-8">
                             <a
                                 href=format!("mailto:{DIRECT_EMAIL}")
-                                class="block break-all font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-foreground transition-colors hover:text-brand sm:text-3xl"
+                                class="block break-all rounded-sm font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-foreground transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:text-3xl"
                             >
                                 {DIRECT_EMAIL}
                             </a>
                             <button
                                 type="button"
                                 on:click=handle_copy_email
-                                class="mt-2.5 cursor-pointer text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+                                aria-live="polite"
+                                class="mt-2 -ml-1.5 inline-flex min-h-8 cursor-pointer items-center rounded-md px-1.5 text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {move || {
                                     if copied.get() {
@@ -122,7 +123,7 @@ pub fn ContactSection() -> impl IntoView {
                         </div>
 
                         <div class="mt-8">
-                            <h3 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                            <h3 class="text-xs font-medium text-muted-foreground">
                                 {move || dict().contact_links_title}
                             </h3>
                             <ul class="mt-4 divide-y divide-border border-t border-border">
@@ -135,7 +136,7 @@ pub fn ContactSection() -> impl IntoView {
                                                     href=social.url
                                                     target="_blank"
                                                     rel="noreferrer noopener"
-                                                    class="group flex items-center justify-between py-3.5 text-sm font-medium text-foreground transition-colors hover:text-brand"
+                                                    class="group flex items-center justify-between rounded-sm py-3.5 text-sm font-medium text-foreground transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                                 >
                                                     <span>{social.name}</span>
                                                     <ArrowUpRightIcon class="size-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand" />
@@ -162,6 +163,10 @@ pub fn ContactSection() -> impl IntoView {
                                         id="contact-name"
                                         type="text"
                                         required=true
+                                        autocomplete="name"
+                                        aria-invalid=move || {
+                                            status.get() == FormStatus::Error && name.get().trim().is_empty()
+                                        }
                                         prop:value=move || name.get()
                                         on:input=move |ev| {
                                             name.set(event_target_value(&ev));
@@ -174,7 +179,7 @@ pub fn ContactSection() -> impl IntoView {
                                             }
                                         }
                                         placeholder=move || dict().contact_name_placeholder
-                                        class="h-10 w-full border-b border-border-strong bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-none"
+                                        class="h-11 w-full rounded-none border-b border-border-strong bg-transparent text-sm text-foreground placeholder:text-muted-foreground/75 focus:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                                     />
                                 </div>
 
@@ -190,6 +195,11 @@ pub fn ContactSection() -> impl IntoView {
                                         type="email"
                                         required=true
                                         autocomplete="email"
+                                        aria-invalid=move || {
+                                            let em = email.get();
+                                            status.get() == FormStatus::Error
+                                                && (em.trim().is_empty() || !em.contains('@'))
+                                        }
                                         prop:value=move || email.get()
                                         on:input=move |ev| {
                                             email.set(event_target_value(&ev));
@@ -202,7 +212,7 @@ pub fn ContactSection() -> impl IntoView {
                                             }
                                         }
                                         placeholder=move || dict().contact_email_placeholder
-                                        class="h-10 w-full border-b border-border-strong bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-none"
+                                        class="h-11 w-full rounded-none border-b border-border-strong bg-transparent text-sm text-foreground placeholder:text-muted-foreground/75 focus:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                                     />
                                 </div>
                             </div>
@@ -216,7 +226,7 @@ pub fn ContactSection() -> impl IntoView {
                                         role="tablist"
                                         aria-label=move || dict().contact_topic_label
                                         data-glass-host=""
-                                        class="relative isolate inline-flex items-center gap-1 rounded-full bg-black/[0.05] p-1 dark:bg-white/[0.08]"
+                                        class="relative isolate inline-flex items-center gap-1 rounded-full bg-pill-track p-1"
                                     >
                                         <GlassLens />
                                         {move || {
@@ -233,9 +243,9 @@ pub fn ContactSection() -> impl IntoView {
                                                             on:click=move |_| topic.set(id)
                                                             class=move || {
                                                                 if topic.get() == id {
-                                                                    "relative inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
+                                                                    "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-foreground transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-muted-foreground"
                                                                 } else {
-                                                                    "relative inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
+                                                                    "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-muted-foreground transition-colors duration-200 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [[data-glass-moving]_&]:transition-none"
                                                                 }
                                                             }
                                                         >
@@ -243,7 +253,7 @@ pub fn ContactSection() -> impl IntoView {
                                                                 <span
                                                                     aria-hidden="true"
                                                                     data-glass-highlight=""
-                                                                    class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                                                    class="absolute inset-0 rounded-full bg-pill-thumb [[data-glass-moving]_&]:opacity-0"
                                                                 />
                                                             </Show>
                                                             <span class="relative z-20">{item.label}</span>
@@ -267,6 +277,9 @@ pub fn ContactSection() -> impl IntoView {
                                     id="contact-message"
                                     required=true
                                     rows="4"
+                                    aria-invalid=move || {
+                                        status.get() == FormStatus::Error && message.get().trim().is_empty()
+                                    }
                                     prop:value=move || message.get()
                                     on:input=move |ev| {
                                         message.set(event_target_value(&ev));
@@ -279,7 +292,7 @@ pub fn ContactSection() -> impl IntoView {
                                         }
                                     }
                                     placeholder=move || dict().contact_message_placeholder
-                                    class="w-full resize-none border-b border-border-strong bg-transparent py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-none"
+                                    class="w-full resize-none rounded-none border-b border-border-strong bg-transparent py-2.5 text-sm text-foreground placeholder:text-muted-foreground/75 focus:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                                 />
                             </div>
 
@@ -302,7 +315,7 @@ pub fn ContactSection() -> impl IntoView {
                                         matches!(status.get(), FormStatus::Submitting | FormStatus::Sent)
                                     }
                                     style="padding-right: 42px;"
-                                    class="inline-flex h-12 shrink-0 cursor-pointer items-center rounded-full bg-[#3291ff] pl-6 text-[15px] font-semibold whitespace-nowrap select-none text-white outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 aria-disabled:cursor-default"
+                                    class="inline-flex h-12 shrink-0 cursor-pointer items-center rounded-full bg-brand-solid pl-6 text-[15px] font-semibold whitespace-nowrap select-none text-brand-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-disabled:cursor-default"
                                 >
                                     <GlassLayer material="tinted" />
                                     <span
@@ -421,11 +434,14 @@ pub fn ContactSection() -> impl IntoView {
                                     </span>
                                 </button>
 
-                                <Show when=move || show_sent_note.get()>
-                                    <p class="text-xs text-muted-foreground">
-                                        {move || dict().contact_success_body}
-                                    </p>
-                                </Show>
+                                <div role="status" aria-live="polite" class="text-xs text-muted-foreground">
+                                    <Show when=move || show_sent_note.get()>
+                                        <p>{move || dict().contact_success_body}</p>
+                                    </Show>
+                                    <Show when=move || status.get() == FormStatus::Error>
+                                        <p>{move || dict().contact_error_fields}</p>
+                                    </Show>
+                                </div>
                             </div>
                         </form>
                     </div>

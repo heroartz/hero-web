@@ -24,7 +24,7 @@ pub fn Footer() -> impl IntoView {
                 <button
                     type="button"
                     on:click=scroll_top
-                    class="inline-flex cursor-pointer items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+                    class="inline-flex min-h-8 -mr-2 cursor-pointer items-center gap-1.5 rounded-md px-2 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     <span>{move || dict().footer_back_to_top}</span>
                     <ArrowUpIcon class="size-3.5" />

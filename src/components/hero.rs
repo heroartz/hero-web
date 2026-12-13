@@ -34,7 +34,7 @@ pub fn HeroSection() -> impl IntoView {
                     <a
                         href="#projects"
                         data-glass-host=""
-                        class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#3291ff] px-6 text-sm font-semibold whitespace-nowrap select-none text-white outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2"
+                        class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-solid px-6 text-sm font-semibold whitespace-nowrap select-none text-brand-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                         <GlassLayer material="tinted" />
                         <span>{move || dict().hero_cta_projects}</span>
@@ -44,7 +44,7 @@ pub fn HeroSection() -> impl IntoView {
                     <a
                         href="#contact"
                         data-glass-host=""
-                        class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-[#eaedf2] px-6 text-sm font-semibold whitespace-nowrap select-none text-neutral-900 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 dark:border-white/15 dark:bg-[#22252b] dark:text-white"
+                        class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-control-border bg-control px-6 text-sm font-semibold whitespace-nowrap select-none text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                         <GlassLayer material="tinted" />
                         <span>{move || dict().hero_cta_contact}</span>

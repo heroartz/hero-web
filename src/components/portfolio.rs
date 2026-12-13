@@ -60,12 +60,13 @@ fn ProjectBlock(project: &'static Project) -> impl IntoView {
             </div>
 
             <div class="mt-4 flex items-baseline justify-between gap-4">
-                <h3 class="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-brand">
+                <h3 class="min-w-0 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-brand">
                     {move || project.title.get(state.locale.get())}
                 </h3>
-                <span class="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    {format!("{} · {}", project.year, tools_line)}
-                </span>
+                <div class="flex shrink-0 items-baseline gap-2.5 text-xs text-muted-foreground">
+                    <span class="tabular-nums">{project.year}</span>
+                    <span>{tools_line}</span>
+                </div>
             </div>
 
             <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">
@@ -113,7 +114,7 @@ pub fn PortfolioSection() -> impl IntoView {
                             role="tablist"
                             aria-label=move || dict().portfolio_title
                             data-glass-host=""
-                            class="relative isolate inline-flex items-center gap-1 rounded-full bg-black/[0.05] p-1 dark:bg-white/[0.08]"
+                            class="relative isolate inline-flex items-center gap-1 rounded-full bg-pill-track p-1"
                         >
                             <GlassLens />
                             <button
@@ -123,9 +124,9 @@ pub fn PortfolioSection() -> impl IntoView {
                                 on:click=move |_| active_filter.set(FilterCategory::All)
                                 class=move || {
                                     if active_filter.get() == FilterCategory::All {
-                                        "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
+                                        "relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-foreground transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-muted-foreground"
                                     } else {
-                                        "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
+                                        "relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-muted-foreground transition-colors duration-200 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [[data-glass-moving]_&]:transition-none"
                                     }
                                 }
                             >
@@ -133,7 +134,7 @@ pub fn PortfolioSection() -> impl IntoView {
                                     <span
                                         aria-hidden="true"
                                         data-glass-highlight=""
-                                        class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                        class="absolute inset-0 rounded-full bg-pill-thumb [[data-glass-moving]_&]:opacity-0"
                                     />
                                 </Show>
                                 <span class="relative z-20">{move || dict().filter_all}</span>
@@ -147,9 +148,9 @@ pub fn PortfolioSection() -> impl IntoView {
                                     on:click=move |_| active_filter.set(FilterCategory::UiUx)
                                     class=move || {
                                         if active_filter.get() == FilterCategory::UiUx {
-                                            "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
+                                            "relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-foreground transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-muted-foreground"
                                         } else {
-                                            "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
+                                            "relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-muted-foreground transition-colors duration-200 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [[data-glass-moving]_&]:transition-none"
                                         }
                                     }
                                 >
@@ -157,7 +158,7 @@ pub fn PortfolioSection() -> impl IntoView {
                                         <span
                                             aria-hidden="true"
                                             data-glass-highlight=""
-                                            class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                            class="absolute inset-0 rounded-full bg-pill-thumb [[data-glass-moving]_&]:opacity-0"
                                         />
                                     </Show>
                                     <span class="relative z-20">{move || dict().filter_ui_ux}</span>
@@ -172,9 +173,9 @@ pub fn PortfolioSection() -> impl IntoView {
                                     on:click=move |_| active_filter.set(FilterCategory::Graphic)
                                     class=move || {
                                         if active_filter.get() == FilterCategory::Graphic {
-                                            "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
+                                            "relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-foreground transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-muted-foreground"
                                         } else {
-                                            "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
+                                            "relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-muted-foreground transition-colors duration-200 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [[data-glass-moving]_&]:transition-none"
                                         }
                                     }
                                 >
@@ -182,7 +183,7 @@ pub fn PortfolioSection() -> impl IntoView {
                                         <span
                                             aria-hidden="true"
                                             data-glass-highlight=""
-                                            class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                            class="absolute inset-0 rounded-full bg-pill-thumb [[data-glass-moving]_&]:opacity-0"
                                         />
                                     </Show>
                                     <span class="relative z-20">{move || dict().filter_graphic}</span>
@@ -197,9 +198,9 @@ pub fn PortfolioSection() -> impl IntoView {
                                     on:click=move |_| active_filter.set(FilterCategory::Production)
                                     class=move || {
                                         if active_filter.get() == FilterCategory::Production {
-                                            "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-900 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-white [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
+                                            "relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-foreground transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring [[data-glass-moving]_&]:transition-none [[data-glass-traveling]_&]:text-muted-foreground"
                                         } else {
-                                            "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-neutral-500 transition-colors duration-200 outline-none hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[#3291FF] dark:text-neutral-400 dark:hover:text-white [[data-glass-moving]_&]:transition-none"
+                                            "relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap select-none text-muted-foreground transition-colors duration-200 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [[data-glass-moving]_&]:transition-none"
                                         }
                                     }
                                 >
@@ -207,7 +208,7 @@ pub fn PortfolioSection() -> impl IntoView {
                                         <span
                                             aria-hidden="true"
                                             data-glass-highlight=""
-                                            class="absolute inset-0 rounded-full bg-white dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0"
+                                            class="absolute inset-0 rounded-full bg-pill-thumb [[data-glass-moving]_&]:opacity-0"
                                         />
                                     </Show>
                                     <span class="relative z-20">{move || dict().filter_production}</span>

@@ -19,7 +19,7 @@ pub fn BentoSkillsSection() -> impl IntoView {
                     {DISCIPLINES
                         .iter()
                         .map(|item| {
-                            let tools_text = item.tools.join(" · ");
+                            let tools_text = item.tools.join(", ");
                             view! {
                                 <div class="grid grid-cols-1 gap-3 py-7 sm:grid-cols-12 sm:items-baseline sm:gap-8">
                                     <h3 class="font-[family-name:var(--font-display)] text-base font-bold tracking-tight text-foreground sm:col-span-4">
