@@ -2,7 +2,7 @@
 name = "hero-web"
 version = "1.0.0"
 edition = "2021"
-description = "Caner Kaya — Multidisciplinary Portfolio built in Rust with Leptos & WebAssembly"
+description = "Hero Artz — Multidisciplinary Portfolio built in Rust with Leptos & WebAssembly"
 
 [dependencies]
 js-sys = "0.3"

@@ -127,5 +127,5 @@ Deployment is configured out of the box via [`vercel.json`](vercel.json) and [`s
 
 ## License
 
-All rights reserved © Caner Kaya.
+All rights reserved © Hero Artz.
 The WebGL2 Liquid Glass engine modules under `glass-runtime/` preserve their respective MIT license notices.

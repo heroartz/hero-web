@@ -319,11 +319,11 @@ pub fn App() -> impl IntoView {
         if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
             let title = match route {
                 Route::Home => match locale {
-                    Locale::Tr => "Caner Kaya — Grafik Tasarımcı, UI/UX Tasarımcısı & Prodüktör".to_string(),
-                    Locale::En => "Caner Kaya — Graphic Designer, UI/UX Designer & Producer".to_string(),
+                    Locale::Tr => "Hero Artz — Grafik Tasarımcı, UI/UX Tasarımcısı & Prodüktör".to_string(),
+                    Locale::En => "Hero Artz — Graphic Designer, UI/UX Designer & Producer".to_string(),
                 },
                 Route::Project(project) => {
-                    format!("{} — Caner Kaya", project.title.get(locale))
+                    format!("{} — Hero Artz", project.title.get(locale))
                 }
             };
             doc.set_title(&title);

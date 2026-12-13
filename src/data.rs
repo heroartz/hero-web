@@ -182,10 +182,10 @@ pub struct Dictionary {
     pub footer_back_to_top: &'static str,
 }
 
-pub const DIRECT_EMAIL: &str = "hello@canerkaya.studio";
+pub const DIRECT_EMAIL: &str = "hello@heroartz.studio";
 
 pub const DICT_TR: Dictionary = Dictionary {
-    brand_name: "Caner Kaya",
+    brand_name: "Hero Artz",
 
     nav_projects: "Projeler",
     nav_skills: "Uzmanlık",
@@ -259,7 +259,7 @@ pub const DICT_TR: Dictionary = Dictionary {
 };
 
 pub const DICT_EN: Dictionary = Dictionary {
-    brand_name: "Caner Kaya",
+    brand_name: "Hero Artz",
 
     nav_projects: "Work",
     nav_skills: "Practice",
@@ -514,10 +514,8 @@ pub const WORKING_PRINCIPLES: &[WorkingPrinciple] = &[
 ];
 
 pub const SOCIAL_LINKS: &[SocialLink] = &[
-    SocialLink { name: "Behance", url: "https://behance.net" },
-    SocialLink { name: "Dribbble", url: "https://dribbble.com" },
-    SocialLink { name: "SoundCloud", url: "https://soundcloud.com" },
-    SocialLink { name: "Spotify", url: "https://open.spotify.com" },
-    SocialLink { name: "LinkedIn", url: "https://linkedin.com" },
+    SocialLink { name: "Behance", url: "https://www.behance.net/heroartz" },
     SocialLink { name: "GitHub", url: "https://github.com/heroartz" },
+    SocialLink { name: "LinkedIn", url: "https://www.linkedin.com/in/tunahankava/" },
+    SocialLink { name: "Instagram", url: "https://www.instagram.com/heroartz0" },
 ];
