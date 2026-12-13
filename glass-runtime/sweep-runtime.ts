@@ -3,12 +3,14 @@ import { sweepFrom, sweepPage, warmBand, type SweepLook } from './glass-sweep'
 // --- Exact Theme Sweep Band from ThemeContext.tsx ---
 const THEME_SWEEP_TURN = {
   look: 'band' as SweepLook,
-  gather: 620,
+  gather: 200,
   hold: 1,
   strike: 1,
-  snap: 440,
-  release: 220,
-  run: 2700,
+  snap: 160,
+  release: 120,
+  run: 950,
+  ramp: 70,
+  rippleRun: 450,
   tight: 28,
   curve: 0.12,
   alpha: 1.1,

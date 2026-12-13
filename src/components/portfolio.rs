@@ -1,22 +1,24 @@
 use leptos::prelude::*;
 
-use crate::app::use_app_state;
+use crate::app::{is_plain_left_click, use_app_state};
 use crate::components::glass::GlassLens;
-use crate::components::project_modal::ProjectModal;
 use crate::data::{dictionary, Discipline, FilterCategory, Project, ProjectMedia, PROJECTS};
 
 #[component]
-fn ProjectBlock(
-    project: &'static Project,
-    on_select: Callback<&'static Project>,
-) -> impl IntoView {
+fn ProjectBlock(project: &'static Project) -> impl IntoView {
     let state = use_app_state();
     let tools_line = project.tools.join(", ");
+    let href = format!("/projects/{}", project.slug);
 
     view! {
-        <button
-            type="button"
-            on:click=move |_| on_select.run(project)
+        <a
+            href=href
+            on:click=move |ev| {
+                if is_plain_left_click(&ev) {
+                    ev.prevent_default();
+                    state.navigate_project(project);
+                }
+            }
             class="group block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         >
             <div class="aspect-[16/10] w-full overflow-hidden rounded-lg border border-border bg-stage">
@@ -69,7 +71,7 @@ fn ProjectBlock(
             <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 {move || project.summary.get(state.locale.get())}
             </p>
-        </button>
+        </a>
     }
 }
 
@@ -77,7 +79,6 @@ fn ProjectBlock(
 pub fn PortfolioSection() -> impl IntoView {
     let state = use_app_state();
     let active_filter = RwSignal::new(FilterCategory::All);
-    let selected_project = RwSignal::new(None::<&'static Project>);
     let dict = move || dictionary(state.locale.get());
 
     let has_ui_ux = PROJECTS.iter().any(|p| p.category == Discipline::UiUx);
@@ -98,10 +99,6 @@ pub fn PortfolioSection() -> impl IntoView {
             })
             .collect::<Vec<_>>()
     };
-
-    let on_select = Callback::new(move |p: &'static Project| {
-        selected_project.set(Some(p));
-    });
 
     view! {
         <section id="projects" class="scroll-mt-20 border-t border-border">
@@ -225,14 +222,12 @@ pub fn PortfolioSection() -> impl IntoView {
                         filtered_projects()
                             .into_iter()
                             .map(|project| {
-                                view! { <ProjectBlock project=project on_select=on_select /> }
+                                view! { <ProjectBlock project=project /> }
                             })
                             .collect_view()
                     }}
                 </div>
             </div>
-
-            <ProjectModal selected=selected_project />
         </section>
     }
 }

@@ -44,9 +44,9 @@ pub fn HeroSection() -> impl IntoView {
                     <a
                         href="#contact"
                         data-glass-host=""
-                        class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white/60 px-6 text-sm font-semibold whitespace-nowrap select-none text-neutral-900 shadow-sm backdrop-blur-md outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+                        class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-[#eaedf2] px-6 text-sm font-semibold whitespace-nowrap select-none text-neutral-900 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 dark:border-white/15 dark:bg-[#22252b] dark:text-white"
                     >
-                        <GlassLayer material="clear" tint=0.25 />
+                        <GlassLayer material="tinted" />
                         <span>{move || dict().hero_cta_contact}</span>
                     </a>
                 </div>

@@ -1,26 +1,112 @@
+use leptos::ev;
 use leptos::prelude::*;
 use wasm_bindgen::closure::Closure;
-use wasm_bindgen::JsCast;
+use wasm_bindgen::{JsCast, JsValue};
 
 use crate::components::{
     about::AboutProcessSection, contact::ContactSection, footer::Footer, glass::sweep_theme,
-    hero::HeroSection, navbar::Navbar, portfolio::PortfolioSection, skills::BentoSkillsSection,
+    hero::HeroSection, navbar::Navbar, portfolio::PortfolioSection,
+    project_modal::ProjectDetailPage, skills::BentoSkillsSection,
 };
-use crate::data::{Locale, Theme};
+use crate::data::{find_project_by_slug, Locale, Project, Theme};
 
 const THEME_STORAGE_KEY: &str = "ck-portfolio-theme";
 const LOCALE_STORAGE_KEY: &str = "ck-portfolio-locale";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Route {
+    Home,
+    Project(&'static Project),
+}
+
+pub fn is_plain_left_click(ev: &web_sys::MouseEvent) -> bool {
+    ev.button() == 0 && !ev.meta_key() && !ev.ctrl_key() && !ev.shift_key() && !ev.alt_key()
+}
+
+fn parse_route_from_pathname(pathname: &str) -> Route {
+    let trimmed = pathname.trim_matches('/');
+    if let Some(slug) = trimmed.strip_prefix("projects/") {
+        if let Some(project) = find_project_by_slug(slug) {
+            return Route::Project(project);
+        }
+    }
+    Route::Home
+}
+
+fn read_initial_route() -> Route {
+    web_sys::window()
+        .and_then(|w| w.location().pathname().ok())
+        .map(|p| parse_route_from_pathname(&p))
+        .unwrap_or(Route::Home)
+}
+
+fn scroll_window_to_top() {
+    if let Some(win) = web_sys::window() {
+        win.scroll_to_with_x_and_y(0.0, 0.0);
+    }
+}
+
+fn scroll_to_element_id(id: &str) {
+    let target_id = id.to_string();
+    let Some(win) = web_sys::window() else {
+        return;
+    };
+    let win_clone = win.clone();
+    let cb = Closure::once(move || {
+        if let Some(el) = win_clone
+            .document()
+            .and_then(|d| d.get_element_by_id(&target_id))
+        {
+            el.scroll_into_view();
+        }
+    });
+    if win.request_animation_frame(cb.as_ref().unchecked_ref()).is_ok() {
+        cb.forget();
+    }
+}
 
 #[derive(Clone, Copy)]
 pub struct AppState {
     pub locale: RwSignal<Locale>,
     pub theme: RwSignal<Theme>,
+    pub route: RwSignal<Route>,
 }
 
 impl AppState {
     pub fn set_locale(&self, next: Locale) {
         self.locale.set(next);
         apply_locale_to_dom(next);
+    }
+
+    pub fn navigate_home(&self, hash: Option<&'static str>) {
+        let was_home = self.route.get_untracked() == Route::Home;
+        let url = match hash {
+            Some(id) if !id.is_empty() => format!("/#{id}"),
+            _ => "/".to_string(),
+        };
+        if let Some(win) = web_sys::window() {
+            if let Ok(history) = win.history() {
+                let _ = history.push_state_with_url(&JsValue::NULL, "", Some(&url));
+            }
+        }
+        if !was_home {
+            self.route.set(Route::Home);
+        }
+        match hash {
+            Some(id) if !id.is_empty() => scroll_to_element_id(id),
+            _ => scroll_window_to_top(),
+        }
+    }
+
+    pub fn navigate_project(&self, project: &'static Project) {
+        let url = format!("/projects/{}", project.slug);
+        if let Some(win) = web_sys::window() {
+            if let Ok(history) = win.history() {
+                let _ = history.push_state_with_url(&JsValue::NULL, "", Some(&url));
+            }
+        }
+        self.route.set(Route::Project(project));
+        scroll_window_to_top();
     }
 
     pub fn toggle_theme(&self, control: Option<web_sys::HtmlElement>, click_x: f64, click_y: f64) {
@@ -208,24 +294,62 @@ pub fn use_app_state() -> AppState {
 pub fn App() -> impl IntoView {
     let initial_theme = read_initial_theme();
     let initial_locale = read_initial_locale();
+    let initial_route = read_initial_route();
     apply_theme_to_dom(initial_theme);
     apply_locale_to_dom(initial_locale);
 
     let state = AppState {
         locale: RwSignal::new(initial_locale),
         theme: RwSignal::new(initial_theme),
+        route: RwSignal::new(initial_route),
     };
     provide_context(state);
+
+    let _popstate_handle = window_event_listener(ev::popstate, move |_| {
+        let next = read_initial_route();
+        state.route.set(next);
+        if matches!(next, Route::Project(_)) {
+            scroll_window_to_top();
+        }
+    });
+
+    Effect::new(move |_| {
+        let locale = state.locale.get();
+        let route = state.route.get();
+        if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
+            let title = match route {
+                Route::Home => match locale {
+                    Locale::Tr => "Caner Kaya — Grafik Tasarımcı, UI/UX Tasarımcısı & Prodüktör".to_string(),
+                    Locale::En => "Caner Kaya — Graphic Designer, UI/UX Designer & Producer".to_string(),
+                },
+                Route::Project(project) => {
+                    format!("{} — Caner Kaya", project.title.get(locale))
+                }
+            };
+            doc.set_title(&title);
+        }
+    });
 
     view! {
         <div class="relative min-h-screen">
             <Navbar />
             <main>
-                <HeroSection />
-                <PortfolioSection />
-                <BentoSkillsSection />
-                <AboutProcessSection />
-                <ContactSection />
+                {move || match state.route.get() {
+                    Route::Home => view! {
+                        <>
+                            <HeroSection />
+                            <PortfolioSection />
+                            <BentoSkillsSection />
+                            <AboutProcessSection />
+                            <ContactSection />
+                        </>
+                    }
+                    .into_any(),
+                    Route::Project(project) => view! {
+                        <ProjectDetailPage project=project />
+                    }
+                    .into_any(),
+                }}
             </main>
             <Footer />
         </div>

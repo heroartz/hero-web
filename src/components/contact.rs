@@ -29,6 +29,8 @@ pub fn ContactSection() -> impl IntoView {
     let status = RwSignal::new(FormStatus::Idle);
     let touched = RwSignal::new(false);
     let landed = RwSignal::new(0_u32);
+    let reset_gen = RwSignal::new(0_u32);
+    let show_sent_note = RwSignal::new(false);
     let copied = RwSignal::new(false);
     let submit_btn_ref = NodeRef::<html::Button>::new();
 
@@ -63,18 +65,26 @@ pub fn ContactSection() -> impl IntoView {
             return;
         }
         status.set(FormStatus::Submitting);
+        show_sent_note.set(false);
         let btn_el: Option<web_sys::HtmlElement> = submit_btn_ref.get().map(Into::into);
         sweep_action(btn_el, 900, move || {
+            name.set(String::new());
+            email.set(String::new());
+            message.set(String::new());
             status.set(FormStatus::Sent);
+            show_sent_note.set(true);
             landed.update(|v| *v += 1);
+            let next_gen = reset_gen.get_untracked().wrapping_add(1);
+            reset_gen.set(next_gen);
+            set_timeout(
+                move || {
+                    if reset_gen.get_untracked() == next_gen {
+                        status.set(FormStatus::Idle);
+                    }
+                },
+                Duration::from_millis(2200),
+            );
         });
-    };
-
-    let handle_reset = move |_| {
-        name.set(String::new());
-        email.set(String::new());
-        message.set(String::new());
-        status.set(FormStatus::Idle);
     };
 
     view! {
@@ -155,8 +165,12 @@ pub fn ContactSection() -> impl IntoView {
                                         prop:value=move || name.get()
                                         on:input=move |ev| {
                                             name.set(event_target_value(&ev));
-                                            if status.get_untracked() == FormStatus::Error {
+                                            if matches!(status.get_untracked(), FormStatus::Error | FormStatus::Sent) {
+                                                reset_gen.update(|v| *v = v.wrapping_add(1));
                                                 status.set(FormStatus::Idle);
+                                            }
+                                            if show_sent_note.get_untracked() {
+                                                show_sent_note.set(false);
                                             }
                                         }
                                         placeholder=move || dict().contact_name_placeholder
@@ -179,8 +193,12 @@ pub fn ContactSection() -> impl IntoView {
                                         prop:value=move || email.get()
                                         on:input=move |ev| {
                                             email.set(event_target_value(&ev));
-                                            if status.get_untracked() == FormStatus::Error {
+                                            if matches!(status.get_untracked(), FormStatus::Error | FormStatus::Sent) {
+                                                reset_gen.update(|v| *v = v.wrapping_add(1));
                                                 status.set(FormStatus::Idle);
+                                            }
+                                            if show_sent_note.get_untracked() {
+                                                show_sent_note.set(false);
                                             }
                                         }
                                         placeholder=move || dict().contact_email_placeholder
@@ -252,8 +270,12 @@ pub fn ContactSection() -> impl IntoView {
                                     prop:value=move || message.get()
                                     on:input=move |ev| {
                                         message.set(event_target_value(&ev));
-                                        if status.get_untracked() == FormStatus::Error {
+                                        if matches!(status.get_untracked(), FormStatus::Error | FormStatus::Sent) {
+                                            reset_gen.update(|v| *v = v.wrapping_add(1));
                                             status.set(FormStatus::Idle);
+                                        }
+                                        if show_sent_note.get_untracked() {
+                                            show_sent_note.set(false);
                                         }
                                     }
                                     placeholder=move || dict().contact_message_placeholder
@@ -399,19 +421,10 @@ pub fn ContactSection() -> impl IntoView {
                                     </span>
                                 </button>
 
-                                <Show when=move || status.get() == FormStatus::Sent>
-                                    <div class="flex flex-col gap-1">
-                                        <p class="text-xs text-muted-foreground">
-                                            {move || dict().contact_success_body}
-                                        </p>
-                                        <button
-                                            type="button"
-                                            on:click=handle_reset
-                                            class="w-fit cursor-pointer text-xs text-foreground underline underline-offset-4 hover:text-brand"
-                                        >
-                                            {move || dict().contact_send_another}
-                                        </button>
-                                    </div>
+                                <Show when=move || show_sent_note.get()>
+                                    <p class="text-xs text-muted-foreground">
+                                        {move || dict().contact_success_body}
+                                    </p>
                                 </Show>
                             </div>
                         </form>

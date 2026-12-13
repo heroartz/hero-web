@@ -1,11 +1,12 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
+use leptos::html;
 use leptos::prelude::*;
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 
-use crate::app::use_app_state;
+use crate::app::{is_plain_left_click, use_app_state, Route};
 use crate::components::icons::{MenuIcon, MoonIcon, SunIcon, XIcon};
 use crate::data::{dictionary, Locale, Theme};
 
@@ -13,16 +14,44 @@ use crate::data::{dictionary, Locale, Theme};
 pub fn Navbar() -> impl IntoView {
     let state = use_app_state();
     let active_section = RwSignal::new("hero");
+    let scrolled = RwSignal::new(false);
     let mobile_open = RwSignal::new(false);
+    let progress_bar_ref = NodeRef::<html::Div>::new();
+    let last_progress = StoredValue::new(-1.0_f64);
 
     let update_scroll = move || {
         let Some(win) = web_sys::window() else {
             return;
         };
         let scroll_y = win.scroll_y().unwrap_or(0.0);
+        let is_scrolled = scroll_y > 16.0;
+        if scrolled.get_untracked() != is_scrolled {
+            scrolled.set(is_scrolled);
+        }
+
         let Some(doc) = win.document() else {
             return;
         };
+
+        if matches!(state.route.get_untracked(), Route::Project(_)) {
+            if let Some(root) = doc.document_element() {
+                let max = (root.scroll_height() - root.client_height()) as f64;
+                let ratio = if max > 0.0 {
+                    (scroll_y / max).clamp(0.0, 1.0)
+                } else {
+                    0.0
+                };
+                if (ratio - last_progress.get_value()).abs() > 0.0005 {
+                    last_progress.set_value(ratio);
+                    if let Some(bar) = progress_bar_ref.get() {
+                        let _ = web_sys::HtmlElement::style(&bar)
+                            .set_property("transform", &format!("scaleX({ratio:.4})"));
+                    }
+                }
+            }
+            return;
+        }
+
         let y = scroll_y + 200.0;
         for id in ["contact", "about", "skills", "projects", "hero"] {
             if let Some(el) = doc
@@ -38,6 +67,16 @@ pub fn Navbar() -> impl IntoView {
             }
         }
     };
+
+    Effect::new(move |_| {
+        let _route = state.route.get();
+        mobile_open.set(false);
+        last_progress.set_value(0.0);
+        if let Some(bar) = progress_bar_ref.get() {
+            let _ = web_sys::HtmlElement::style(&bar).set_property("transform", "scaleX(0)");
+        }
+        update_scroll();
+    });
 
     Effect::new(move |_| {
         update_scroll();
@@ -90,21 +129,37 @@ pub fn Navbar() -> impl IntoView {
     let nav_items = move || {
         let d = dict();
         [
-            ("projects", "#projects", d.nav_projects),
-            ("skills", "#skills", d.nav_skills),
-            ("about", "#about", d.nav_about),
-            ("contact", "#contact", d.nav_contact),
+            ("projects", "/#projects", d.nav_projects),
+            ("skills", "/#skills", d.nav_skills),
+            ("about", "/#about", d.nav_about),
+            ("contact", "/#contact", d.nav_contact),
         ]
     };
 
+    let on_nav_click = move |ev: web_sys::MouseEvent, section: Option<&'static str>| {
+        if !is_plain_left_click(&ev) {
+            return;
+        }
+        ev.prevent_default();
+        mobile_open.set(false);
+        state.navigate_home(section);
+    };
+
     view! {
-        <header class="sticky top-0 z-40 w-full border-b border-border bg-background/85 backdrop-blur-md">
+        <header class=move || {
+            if scrolled.get() || mobile_open.get() {
+                "sticky top-0 z-40 w-full border-b border-border bg-background/85 backdrop-blur-md transition-[border-color,background-color] duration-200"
+            } else {
+                "sticky top-0 z-40 w-full border-b border-transparent bg-transparent transition-[border-color,background-color] duration-200"
+            }
+        }>
             <nav
                 aria-label="Primary navigation"
                 class="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-6 px-6 sm:px-10"
             >
                 <a
-                    href="#hero"
+                    href="/"
+                    on:click=move |ev| on_nav_click(ev, None)
                     class="font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-foreground transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     {move || dict().brand_name}
@@ -119,8 +174,13 @@ pub fn Navbar() -> impl IntoView {
                                     view! {
                                         <a
                                             href=href
+                                            on:click=move |ev| on_nav_click(ev, Some(id))
                                             class=move || {
-                                                if active_section.get() == id {
+                                                let is_active = match state.route.get() {
+                                                    Route::Home => active_section.get() == id,
+                                                    Route::Project(_) => id == "projects",
+                                                };
+                                                if is_active {
                                                     "text-sm font-medium text-foreground transition-colors"
                                                 } else {
                                                     "text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -222,6 +282,15 @@ pub fn Navbar() -> impl IntoView {
                 </div>
             </nav>
 
+            <Show when=move || matches!(state.route.get(), Route::Project(_))>
+                <div
+                    node_ref=progress_bar_ref
+                    aria-hidden="true"
+                    class="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left bg-brand will-change-transform"
+                    style="transform: scaleX(0);"
+                />
+            </Show>
+
             <Show when=move || mobile_open.get()>
                 <div class="border-t border-border bg-background md:hidden">
                     <div class="mx-auto flex max-w-[1120px] flex-col divide-y divide-border px-6">
@@ -232,9 +301,13 @@ pub fn Navbar() -> impl IntoView {
                                     view! {
                                         <a
                                             href=href
-                                            on:click=move |_| mobile_open.set(false)
+                                            on:click=move |ev| on_nav_click(ev, Some(id))
                                             class=move || {
-                                                if active_section.get() == id {
+                                                let is_active = match state.route.get() {
+                                                    Route::Home => active_section.get() == id,
+                                                    Route::Project(_) => id == "projects",
+                                                };
+                                                if is_active {
                                                     "py-3.5 text-sm font-medium text-foreground"
                                                 } else {
                                                     "py-3.5 text-sm text-muted-foreground hover:text-foreground"

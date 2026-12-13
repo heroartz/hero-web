@@ -144,7 +144,6 @@ pub struct Dictionary {
     pub modal_approach: &'static str,
     pub modal_process: &'static str,
     pub modal_deliverables: &'static str,
-    pub modal_close: &'static str,
     pub modal_visit_site: &'static str,
     pub modal_watch_youtube: &'static str,
     pub modal_next_project: &'static str,
@@ -175,7 +174,6 @@ pub struct Dictionary {
     pub contact_submitting: &'static str,
     pub contact_success_title: &'static str,
     pub contact_success_body: &'static str,
-    pub contact_send_another: &'static str,
     pub contact_error_fields: &'static str,
     pub contact_copy: &'static str,
     pub contact_copied: &'static str,
@@ -217,7 +215,6 @@ pub const DICT_TR: Dictionary = Dictionary {
     modal_approach: "Yaklaşım",
     modal_process: "Süreç",
     modal_deliverables: "Kapsam",
-    modal_close: "Kapat",
     modal_visit_site: "Siteyi aç",
     modal_watch_youtube: "YouTube'da izle",
     modal_next_project: "Sonraki proje",
@@ -253,7 +250,6 @@ pub const DICT_TR: Dictionary = Dictionary {
     contact_submitting: "Gönderiliyor",
     contact_success_title: "Gönderildi",
     contact_success_body: "Mesajınız alındı, en kısa sürede dönüş yapacağım.",
-    contact_send_another: "Yeni mesaj",
     contact_error_fields: "Tüm alanları doldurun",
     contact_copy: "Kopyala",
     contact_copied: "Kopyalandı",
@@ -293,7 +289,6 @@ pub const DICT_EN: Dictionary = Dictionary {
     modal_approach: "Approach",
     modal_process: "Process",
     modal_deliverables: "Scope",
-    modal_close: "Close",
     modal_visit_site: "Visit site",
     modal_watch_youtube: "Watch on YouTube",
     modal_next_project: "Next project",
@@ -329,7 +324,6 @@ pub const DICT_EN: Dictionary = Dictionary {
     contact_submitting: "Sending",
     contact_success_title: "Sent",
     contact_success_body: "Thanks for reaching out. I will reply shortly.",
-    contact_send_another: "New message",
     contact_error_fields: "Please fill all fields",
     contact_copy: "Copy",
     contact_copied: "Copied",
@@ -461,6 +455,10 @@ pub const PROJECTS: &[Project] = &[
         }),
     },
 ];
+
+pub fn find_project_by_slug(slug: &str) -> Option<&'static Project> {
+    PROJECTS.iter().find(|p| p.slug == slug)
+}
 
 pub const DISCIPLINES: &[DisciplineItem] = &[
     DisciplineItem {

@@ -104,7 +104,7 @@ html.vt-circle-fallback::view-transition-old(root) {
 
 html.vt-circle-fallback::view-transition-new(root) {
   z-index: 9999;
-  animation: fallback-circle-reveal 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fallback-circle-reveal 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes fallback-circle-reveal {
