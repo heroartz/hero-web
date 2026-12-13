@@ -13,10 +13,15 @@ export PATH="$CARGO_HOME/bin:$PATH"
 
 mkdir -p "$RUSTUP_HOME" "$CARGO_HOME/bin" "$CARGO_TARGET_DIR" "$XDG_CACHE_HOME"
 
-if ! command -v rustc >/dev/null 2>&1; then
+if ! command -v rustup >/dev/null 2>&1; then
   echo "Installing rustup (minimal stable toolchain)..."
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
     | sh -s -- -y --no-modify-path --default-toolchain stable --profile minimal --target wasm32-unknown-unknown
+elif ! rustc --version >/dev/null 2>&1; then
+  echo "Installing stable toolchain into cached RUSTUP_HOME..."
+  rustup set profile minimal
+  rustup toolchain install stable --target wasm32-unknown-unknown --no-self-update
+  rustup default stable
 else
   echo "Using cached rustc: $(rustc --version)"
   if ! rustup target list --installed | grep -qx "wasm32-unknown-unknown"; then
