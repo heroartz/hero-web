@@ -9,26 +9,28 @@ use crate::data::dictionary;
 pub fn HeroSection() -> impl IntoView {
     let state = use_app_state();
     let dict = move || dictionary(state.locale.get());
+    let animate_enter = !state.has_navigated.get_untracked();
+    let enter_cls = if animate_enter { "enter " } else { "" };
 
     view! {
         <section id="hero">
             <div class="mx-auto max-w-[1120px] px-6 pt-24 pb-20 sm:px-10 sm:pt-32 sm:pb-28">
                 <h1
-                    class="enter max-w-[18ch] font-[family-name:var(--font-display)] text-[38px] font-bold leading-[1.08] tracking-[-0.03em] text-balance text-foreground sm:text-[clamp(44px,5.4vw,72px)]"
+                    class=format!("{enter_cls}max-w-[18ch] font-[family-name:var(--font-display)] text-[38px] font-bold leading-[1.08] tracking-[-0.03em] text-balance text-foreground sm:text-[clamp(44px,5.4vw,72px)]")
                     style="--d: 0.04s; --rise: 12px;"
                 >
                     {move || dict().hero_headline}
                 </h1>
 
                 <p
-                    class="enter mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+                    class=format!("{enter_cls}mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg")
                     style="--d: 0.12s; --rise: 10px;"
                 >
                     {move || dict().hero_subtitle}
                 </p>
 
                 <div
-                    class="enter mt-10 flex flex-wrap items-center gap-4"
+                    class=format!("{enter_cls}mt-10 flex flex-wrap items-center gap-4")
                     style="--d: 0.2s; --rise: 10px;"
                 >
                     <a

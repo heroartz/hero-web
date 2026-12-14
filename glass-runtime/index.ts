@@ -1,4 +1,5 @@
 import { drawAround, drawDom } from './dom-snapshot'
+import { initReveals, observeReveals } from './scroll-reveal'
 import {
   DESIGN_HEIGHT,
   PULL,
@@ -86,6 +87,8 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
 
   let w = 0
   let h = 0
+  let cl = 0
+  let ct = 0
   let corner: number | null = null
   let corners: [number, number, number, number] | null = null
   let color: [Rgb, Rgb] = [[0, 0, 0], [0, 0, 0]]
@@ -206,6 +209,8 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
       if (refresh || !w) {
         w = host.offsetWidth
         h = host.offsetHeight
+        cl = host.clientLeft
+        ct = host.clientTop
         const style = getComputedStyle(host)
         const pxOf = (rounding: string) =>
           rounding.endsWith('%') ? (Math.min(w, h) * parseFloat(rounding)) / 100 : parseFloat(rounding) || 0
@@ -309,8 +314,8 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
       const dip = Math.hypot(hy * py, (dropPull * k * px) / 2) - hy * py
 
       return {
-        left: -padX - host.clientLeft,
-        top: -padTop - host.clientTop,
+        left: -padX - cl,
+        top: -padTop - ct,
         width: w + 2 * padX,
         height: h + padTop + padBottom,
         unit,
@@ -460,12 +465,14 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
   const onEnter = (e: PointerEvent) => {
     if (!swell || e.pointerType !== 'mouse' || isDisabled()) return
     hovered = true
-    dirty()
+    if (clear) dirty()
+    else engine.wake()
   }
   const onLeave = () => {
     pressed = false
     hovered = false
-    dirty()
+    if (clear) dirty()
+    else engine.wake()
   }
   host.addEventListener('pointerdown', onDown)
   host.addEventListener('pointerup', onUp)
@@ -516,9 +523,6 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
       'data-glass-pulse',
     ],
   })
-  const themeMo = new MutationObserver(dirty)
-  themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
-
   const onScroll = () => {
     if (!clear || !view.visible) return
     view.repaint = true
@@ -534,7 +538,6 @@ function mountLayer(canvas: HTMLCanvasElement, opts: LayerMountOptions = {}): ()
     io.disconnect()
     ro.disconnect()
     mo.disconnect()
-    themeMo.disconnect()
     removeEventListener('scroll', onScroll, { capture: true })
     host.removeEventListener('pointerdown', onDown)
     host.removeEventListener('pointerup', onUp)
@@ -1028,8 +1031,13 @@ function mountLens(canvas: HTMLCanvasElement): () => void {
   root.addEventListener('keydown', onKey, { capture: true })
 
   // Watch DOM changes inside the tablist so Leptos moving `[data-glass-highlight]` automatically slides the lens!
+  let syncRaf = 0
   const mo = new MutationObserver(() => {
-    requestAnimationFrame(() => sync(true))
+    if (syncRaf) return
+    syncRaf = requestAnimationFrame(() => {
+      syncRaf = 0
+      sync(true)
+    })
   })
   mo.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-checked'] })
 
@@ -1051,6 +1059,7 @@ function mountLens(canvas: HTMLCanvasElement): () => void {
     io.disconnect()
     ro.disconnect()
     mo.disconnect()
+    if (syncRaf) cancelAnimationFrame(syncRaf)
     root.removeEventListener('pointerdown', onDown)
     root.removeEventListener('keydown', onKey, { capture: true })
     removeEventListener('pointermove', onMove)
@@ -1108,18 +1117,23 @@ function sweepAction(control: HTMLElement | null, delayMs: number, onChange: () 
   return true
 }
 
+let warmed = false
+function warmSweep() {
+  if (warmed) return
+  warmed = true
+  loadSweep()
+    .then((mod) => mod.warmBand())
+    .catch(() => {})
+}
+
 ensureGlassStyles()
+initReveals()
 
 setTimeout(() => {
-  const warm = () => {
-    loadSweep()
-      .then((mod) => mod.warmBand())
-      .catch(() => {})
-  }
   if (typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(warm, { timeout: 2000 })
+    window.requestIdleCallback(warmSweep, { timeout: 2000 })
   } else {
-    warm()
+    warmSweep()
   }
 }, 2400)
 
@@ -1128,4 +1142,6 @@ setTimeout(() => {
   mountLens,
   sweepTheme,
   sweepAction,
+  warmSweep,
+  observeReveals,
 }

@@ -134,7 +134,10 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
                 }}
             </div>
 
-            <div class="mt-12 grid grid-cols-1 gap-10 border-b border-border pb-12 md:grid-cols-2">
+            <div
+                data-reveal=""
+                class="mt-12 grid grid-cols-1 gap-10 border-b border-border pb-12 md:grid-cols-2"
+            >
                 <section>
                     <h2 class="text-xs font-medium text-muted-foreground">
                         {move || dict().modal_context}
@@ -154,16 +157,25 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
             </div>
 
             <section class="border-b border-border py-12">
-                <h2 class="text-xs font-medium text-muted-foreground">
+                <h2
+                    data-reveal=""
+                    class="text-xs font-medium text-muted-foreground"
+                >
                     {move || dict().modal_process}
                 </h2>
                 <div class="mt-6 divide-y divide-border">
                     {project
                         .process_steps
                         .iter()
-                        .map(|step| {
+                        .enumerate()
+                        .map(|(idx, step)| {
+                            let reveal_style = format!("--rd: {}ms;", idx.min(3) * 65);
                             view! {
-                                <div class="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6">
+                                <div
+                                    data-reveal=""
+                                    style=reveal_style
+                                    class="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6"
+                                >
                                     <h3 class="text-sm font-semibold text-foreground sm:col-span-4">
                                         {move || step.title.get(state.locale.get())}
                                     </h3>
@@ -177,7 +189,7 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
                 </div>
             </section>
 
-            <section class="border-b border-border py-12">
+            <section data-reveal="" class="border-b border-border py-12">
                 <h2 class="text-xs font-medium text-muted-foreground">
                     {move || dict().modal_deliverables}
                 </h2>
@@ -200,6 +212,7 @@ pub fn ProjectDetailPage(project: &'static Project) -> impl IntoView {
             {(len > 1).then(|| view! {
                 <a
                     href=next_href
+                    data-reveal=""
                     on:click=move |ev| {
                         if is_plain_left_click(&ev) {
                             ev.prevent_default();

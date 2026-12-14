@@ -11,17 +11,26 @@ pub fn BentoSkillsSection() -> impl IntoView {
     view! {
         <section id="skills" class="scroll-mt-20 border-t border-border">
             <div class="mx-auto max-w-[1120px] px-6 py-20 sm:px-10 sm:py-24">
-                <h2 class="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
+                <h2
+                    data-reveal=""
+                    class="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl"
+                >
                     {move || dict().skills_title}
                 </h2>
 
                 <div class="mt-10 divide-y divide-border border-y border-border">
                     {DISCIPLINES
                         .iter()
-                        .map(|item| {
+                        .enumerate()
+                        .map(|(idx, item)| {
                             let tools_text = item.tools.join(", ");
+                            let reveal_style = format!("--rd: {}ms;", idx.min(3) * 70);
                             view! {
-                                <div class="grid grid-cols-1 gap-3 py-7 sm:grid-cols-12 sm:items-baseline sm:gap-8">
+                                <div
+                                    data-reveal=""
+                                    style=reveal_style
+                                    class="grid grid-cols-1 gap-3 py-7 sm:grid-cols-12 sm:items-baseline sm:gap-8"
+                                >
                                     <h3 class="font-[family-name:var(--font-display)] text-base font-bold tracking-tight text-foreground sm:col-span-4">
                                         {move || item.title.get(state.locale.get())}
                                     </h3>
@@ -37,7 +46,11 @@ pub fn BentoSkillsSection() -> impl IntoView {
                         .collect_view()}
                 </div>
 
-                <div class="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
+                <div
+                    data-reveal=""
+                    style="--rd: 100ms;"
+                    class="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm"
+                >
                     <span class="text-xs text-muted-foreground">
                         {move || dict().skills_tools_heading}
                     </span>

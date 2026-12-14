@@ -1,18 +1,24 @@
 use leptos::prelude::*;
+use wasm_bindgen::closure::Closure;
+use wasm_bindgen::JsCast;
 
 use crate::app::{is_plain_left_click, use_app_state};
-use crate::components::glass::GlassLens;
+use crate::components::glass::{observe_reveals, GlassLens};
 use crate::data::{dictionary, Discipline, FilterCategory, Project, ProjectMedia, PROJECTS};
 
 #[component]
-fn ProjectBlock(project: &'static Project) -> impl IntoView {
+fn ProjectBlock(project: &'static Project, index: usize) -> impl IntoView {
     let state = use_app_state();
     let tools_line = project.tools.join(", ");
     let href = format!("/projects/{}", project.slug);
+    let delay_ms = (index.min(3)) * 75;
+    let reveal_style = format!("--rd: {delay_ms}ms;");
 
     view! {
         <a
             href=href
+            data-reveal=""
+            style=reveal_style
             on:click=move |ev| {
                 if is_plain_left_click(&ev) {
                     ev.prevent_default();
@@ -82,6 +88,22 @@ pub fn PortfolioSection() -> impl IntoView {
     let active_filter = RwSignal::new(FilterCategory::All);
     let dict = move || dictionary(state.locale.get());
 
+    // Re-observe reveal targets and refresh cached scroll-spy offsets when filter tabs swap project cards.
+    Effect::new(move |_| {
+        let _filter = active_filter.get();
+        state.layout_version.update(|v| *v = v.wrapping_add(1));
+        if let Some(win) = web_sys::window() {
+            let cb = Closure::once(move || {
+                observe_reveals();
+            });
+            if win.request_animation_frame(cb.as_ref().unchecked_ref()).is_ok() {
+                cb.forget();
+                return;
+            }
+        }
+        observe_reveals();
+    });
+
     let has_ui_ux = PROJECTS.iter().any(|p| p.category == Discipline::UiUx);
     let has_graphic = PROJECTS.iter().any(|p| p.category == Discipline::Graphic);
     let has_production = PROJECTS
@@ -104,7 +126,10 @@ pub fn PortfolioSection() -> impl IntoView {
     view! {
         <section id="projects" class="scroll-mt-20 border-t border-border">
             <div class="mx-auto max-w-[1120px] px-6 py-20 sm:px-10 sm:py-24">
-                <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                <div
+                    data-reveal=""
+                    class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
+                >
                     <h2 class="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
                         {move || dict().portfolio_title}
                     </h2>
@@ -222,8 +247,9 @@ pub fn PortfolioSection() -> impl IntoView {
                     {move || {
                         filtered_projects()
                             .into_iter()
-                            .map(|project| {
-                                view! { <ProjectBlock project=project /> }
+                            .enumerate()
+                            .map(|(idx, project)| {
+                                view! { <ProjectBlock project=project index=idx /> }
                             })
                             .collect_view()
                     }}

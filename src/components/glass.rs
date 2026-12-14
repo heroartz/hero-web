@@ -21,6 +21,28 @@ fn call_cleanup(cleanup: JsValue) {
     }
 }
 
+/// Observes `[data-reveal]` elements in the document for smooth scroll-triggered reveals.
+pub fn observe_reveals() {
+    if let Some(rt) = get_runtime() {
+        if let Ok(fn_val) = js_sys::Reflect::get(&rt, &"observeReveals".into()) {
+            if let Some(func) = fn_val.dyn_ref::<js_sys::Function>() {
+                let _ = func.call0(&rt);
+            }
+        }
+    }
+}
+
+/// Pre-warms the lazy WebGL2 sweep runtime on hover/focus intent so first clicks never stutter.
+pub fn warm_sweep() {
+    if let Some(rt) = get_runtime() {
+        if let Ok(fn_val) = js_sys::Reflect::get(&rt, &"warmSweep".into()) {
+            if let Some(func) = fn_val.dyn_ref::<js_sys::Function>() {
+                let _ = func.call0(&rt);
+            }
+        }
+    }
+}
+
 /// Triggers the exact WebGL2 cosine-palette light-band theme sweep from the original site.
 pub fn sweep_theme(
     control: Option<web_sys::HtmlElement>,

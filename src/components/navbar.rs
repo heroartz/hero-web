@@ -1,12 +1,14 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
+use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 
 use crate::app::{is_plain_left_click, use_app_state, Route};
+use crate::components::glass::warm_sweep;
 use crate::components::icons::{MenuIcon, MoonIcon, SunIcon, XIcon};
 use crate::data::{dictionary, Locale, Theme};
 
@@ -18,6 +20,32 @@ pub fn Navbar() -> impl IntoView {
     let mobile_open = RwSignal::new(false);
     let progress_bar_ref = NodeRef::<html::Div>::new();
     let last_progress = StoredValue::new(-1.0_f64);
+    // Cache layout metrics so scroll frames perform zero DOM queries and zero layout reads.
+    let section_offsets = StoredValue::new(Vec::<(&'static str, f64)>::new());
+    let cached_max_scroll = StoredValue::new(0.0_f64);
+
+    let refresh_metrics = move || {
+        let Some(doc) = web_sys::window().and_then(|w| w.document()) else {
+            return;
+        };
+        if matches!(state.route.get_untracked(), Route::Project(_)) {
+            if let Some(root) = doc.document_element() {
+                let max = (root.scroll_height() - root.client_height()).max(0) as f64;
+                cached_max_scroll.set_value(max);
+            }
+            return;
+        }
+        let mut offsets = Vec::with_capacity(5);
+        for id in ["contact", "about", "skills", "projects", "hero"] {
+            if let Some(el) = doc
+                .get_element_by_id(id)
+                .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
+            {
+                offsets.push((id, el.offset_top() as f64));
+            }
+        }
+        section_offsets.set_value(offsets);
+    };
 
     let update_scroll = move || {
         let Some(win) = web_sys::window() else {
@@ -29,52 +57,68 @@ pub fn Navbar() -> impl IntoView {
             scrolled.set(is_scrolled);
         }
 
-        let Some(doc) = win.document() else {
-            return;
-        };
-
         if matches!(state.route.get_untracked(), Route::Project(_)) {
-            if let Some(root) = doc.document_element() {
-                let max = (root.scroll_height() - root.client_height()) as f64;
-                let ratio = if max > 0.0 {
-                    (scroll_y / max).clamp(0.0, 1.0)
-                } else {
-                    0.0
-                };
-                if (ratio - last_progress.get_value()).abs() > 0.0005 {
-                    last_progress.set_value(ratio);
-                    if let Some(bar) = progress_bar_ref.get() {
-                        let _ = web_sys::HtmlElement::style(&bar)
-                            .set_property("transform", &format!("scaleX({ratio:.4})"));
-                    }
+            let max = cached_max_scroll.get_value();
+            let ratio = if max > 0.0 {
+                (scroll_y / max).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            if (ratio - last_progress.get_value()).abs() > 0.0005 {
+                last_progress.set_value(ratio);
+                if let Some(bar) = progress_bar_ref.get() {
+                    let _ = web_sys::HtmlElement::style(&bar)
+                        .set_property("transform", &format!("scaleX({ratio:.4})"));
                 }
             }
             return;
         }
 
         let y = scroll_y + 200.0;
-        for id in ["contact", "about", "skills", "projects", "hero"] {
-            if let Some(el) = doc
-                .get_element_by_id(id)
-                .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
-            {
-                if (el.offset_top() as f64) <= y {
-                    if active_section.get_untracked() != id {
-                        active_section.set(id);
-                    }
-                    break;
+        let next_active = section_offsets.with_value(|offsets| {
+            for &(id, top) in offsets.iter() {
+                if top <= y {
+                    return Some(id);
                 }
+            }
+            None
+        });
+        if let Some(id) = next_active {
+            if active_section.get_untracked() != id {
+                active_section.set(id);
             }
         }
     };
 
     Effect::new(move |_| {
         let _route = state.route.get();
+        let _layout_v = state.layout_version.get();
         mobile_open.set(false);
         last_progress.set_value(0.0);
         if let Some(bar) = progress_bar_ref.get() {
             let _ = web_sys::HtmlElement::style(&bar).set_property("transform", "scaleX(0)");
         }
+        refresh_metrics();
+        update_scroll();
+        // Re-measure once after layout & async image boxes settle on route change.
+        if let Some(win) = web_sys::window() {
+            let cb = Closure::once(move || {
+                refresh_metrics();
+                update_scroll();
+            });
+            if win.request_animation_frame(cb.as_ref().unchecked_ref()).is_ok() {
+                cb.forget();
+            }
+        }
+    });
+
+    let _resize_handle = window_event_listener(ev::resize, move |_| {
+        refresh_metrics();
+        update_scroll();
+    });
+
+    let _load_handle = window_event_listener(ev::load, move |_| {
+        refresh_metrics();
         update_scroll();
     });
 
@@ -255,6 +299,8 @@ pub fn Navbar() -> impl IntoView {
                                     dict().nav_theme_dark
                                 }
                             }
+                            on:pointerenter=move |_| warm_sweep()
+                            on:focus=move |_| warm_sweep()
                             on:click=move |ev: web_sys::MouseEvent| {
                                 let ctrl = ev
                                     .current_target()

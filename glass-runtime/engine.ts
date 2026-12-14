@@ -2935,8 +2935,11 @@ function createEngine(): GlassEngine | null {
     set('uOutlineWidth', outlined / unit)
     set('uBorderAlpha', clamp(m.borderAlpha ?? 1))
     const { aim, mix: lightMix } = aimOf(m)
-    set('uLightDir', Math.cos(aim), Math.sin(aim))
-    set('uLightMix', lightMix)
+    // Quantize cursor-light aim to ~0.3 deg so micro mouse jitter hits the uniform diff cache.
+    const qAim = Math.round(aim * 180) / 180
+    const qMix = Math.round(lightMix * 120) / 120
+    set('uLightDir', Math.cos(qAim), Math.sin(qAim))
+    set('uLightMix', qMix)
     const glow = m.glow ?? flashOf(v)
     set('uGlow', (glow?.x ?? 0) / unit, (glow?.y ?? 0) / unit, (glow?.r ?? 0) / unit, Math.max(0, glow?.amount ?? 0))
     set('uGlowHalo', glow?.halo ? (glow.halo.around === 'blob' && blob ? 2 : 1) : 0, clamp(glow?.halo?.amount ?? 0))
@@ -3209,9 +3212,25 @@ function createEngine(): GlassEngine | null {
     // the page, and no picture waits for it to end.
     if (turning.size || waiting) wake()
   }
-  const wake = () => {
-    if (!raf && !dead) raf = requestAnimationFrame(frame)
+  const hasVisible = () => {
+    for (const v of views) if (v.visible) return true
+    return false
   }
+  const wake = () => {
+    if (!raf && !dead && !document.hidden) raf = requestAnimationFrame(frame)
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (raf) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
+      last = 0
+    } else if (hasVisible() || drivers.size) {
+      last = 0
+      wake()
+    }
+  })
   const invalidateAll = () => {
     for (const v of views) v.dirty = true
     wake()
@@ -3277,14 +3296,14 @@ function createEngine(): GlassEngine | null {
       pointer.y = e.clientY
       pointer.active = true
       pointer.moved = true
-      wake()
+      if (hasVisible() || drivers.size) wake()
     },
     { passive: true },
   )
   document.documentElement.addEventListener('pointerleave', () => {
     pointer.active = false
     pointer.moved = true
-    wake()
+    if (hasVisible() || drivers.size) wake()
   })
   // Pull (PULL): a press holds the innermost glass under it that asks to be pulled, and it is
   // followed over the whole window until it lets go.
@@ -3481,15 +3500,31 @@ function createEngine(): GlassEngine | null {
     },
     true,
   )
-  // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
-  new MutationObserver(invalidateAll).observe(document.documentElement, {
+  // Theme switches (class="dark", data-theme) re-read every colour — ignore unrelated class/style mutations.
+  let lastThemeKey = `${document.documentElement.dataset.theme ?? ''}|${document.documentElement.classList.contains('dark')}`
+  new MutationObserver(() => {
+    const nextThemeKey = `${document.documentElement.dataset.theme ?? ''}|${document.documentElement.classList.contains('dark')}`
+    if (nextThemeKey === lastThemeKey) return
+    lastThemeKey = nextThemeKey
+    invalidateAll()
+  }).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['class', 'data-theme', 'style'],
+    attributeFilter: ['class', 'data-theme'],
   })
-  new MutationObserver(invalidateAll).observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', invalidateAll)
-  // A radial bend scales with the viewport.
-  window.addEventListener('resize', invalidateAll, { passive: true })
+  // Coalesce rapid window resize events to one invalidation per frame.
+  let resizeRaf = 0
+  window.addEventListener(
+    'resize',
+    () => {
+      if (resizeRaf) return
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0
+        invalidateAll()
+      })
+    },
+    { passive: true },
+  )
   glCanvas.addEventListener('webglcontextlost', () => {
     dead = true
     for (const v of views) {

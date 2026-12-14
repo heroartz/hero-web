@@ -5,7 +5,7 @@ use leptos::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 
 use crate::app::use_app_state;
-use crate::components::glass::{sweep_action, GlassLayer, GlassLens};
+use crate::components::glass::{sweep_action, warm_sweep, GlassLayer, GlassLens};
 use crate::components::icons::{ArrowRightIcon, ArrowUpRightIcon};
 use crate::data::{dictionary, DIRECT_EMAIL, SOCIAL_LINKS};
 
@@ -90,15 +90,17 @@ pub fn ContactSection() -> impl IntoView {
     view! {
         <section id="contact" class="scroll-mt-20 border-t border-border">
             <div class="mx-auto max-w-[1120px] px-6 py-20 sm:px-10 sm:py-24">
-                <h2 class="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
-                    {move || dict().contact_title}
-                </h2>
-                <p class="mt-2.5 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    {move || dict().contact_subtitle}
-                </p>
+                <div data-reveal="">
+                    <h2 class="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
+                        {move || dict().contact_title}
+                    </h2>
+                    <p class="mt-2.5 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+                        {move || dict().contact_subtitle}
+                    </p>
+                </div>
 
                 <div class="mt-12 grid grid-cols-1 gap-16 lg:grid-cols-12">
-                    <div class="lg:col-span-6">
+                    <div data-reveal="" style="--rd: 60ms;" class="lg:col-span-6">
                         <div class="border-b border-border pb-8">
                             <a
                                 href=format!("mailto:{DIRECT_EMAIL}")
@@ -149,7 +151,7 @@ pub fn ContactSection() -> impl IntoView {
                         </div>
                     </div>
 
-                    <div class="lg:col-span-6">
+                    <div data-reveal="" style="--rd: 110ms;" class="lg:col-span-6">
                         <form on:submit=handle_submit class="space-y-6">
                             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 <div class="flex flex-col gap-1.5">
@@ -300,6 +302,8 @@ pub fn ContactSection() -> impl IntoView {
                                 <button
                                     node_ref=submit_btn_ref
                                     type="submit"
+                                    on:pointerenter=move |_| warm_sweep()
+                                    on:focus=move |_| warm_sweep()
                                     data-glass-host=""
                                     data-glass-tempo="quick"
                                     data-glass-droplet=move || {
