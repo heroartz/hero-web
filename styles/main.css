@@ -6,7 +6,7 @@
 
 @theme inline {
   --font-display: "Unbounded", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Golos Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-background: var(--background);
@@ -106,6 +106,15 @@ h2,
 h3 {
   text-wrap: balance;
   overflow-wrap: break-word;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+[data-theme="dark"] body,
+.dark body {
+  letter-spacing: 0.005em;
 }
 
 :where(a, button, input, textarea, select, [tabindex]):focus-visible {
