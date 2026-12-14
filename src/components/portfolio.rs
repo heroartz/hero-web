@@ -29,26 +29,37 @@ fn ProjectBlock(project: &'static Project, index: usize) -> impl IntoView {
         >
             <div class="aspect-[16/10] w-full overflow-hidden rounded-lg border border-border bg-stage">
                 {match project.media {
-                    ProjectMedia::Image { src, .. } => view! {
-                        <img
-                            src=src
-                            alt=move || project.title.get(state.locale.get())
-                            width="1440"
-                            height="740"
-                            loading="lazy"
-                            decoding="async"
-                            class="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-                        />
+                    ProjectMedia::Image { src, .. } => {
+                        let loading_mode = if index == 0 { "eager" } else { "lazy" };
+                        let priority = if index == 0 { Some("high") } else { None };
+                        view! {
+                            <img
+                                src=src
+                                alt=move || project.title.get(state.locale.get())
+                                width="1440"
+                                height="740"
+                                loading=loading_mode
+                                fetchpriority=priority
+                                decoding="async"
+                                class="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                            />
+                        }
+                        .into_any()
                     }
-                    .into_any(),
                     ProjectMedia::YouTube(yt) => {
-                        let webp_src =
-                            format!("https://i.ytimg.com/vi_webp/{}/maxresdefault.webp", yt.video_id);
+                        let webp_srcset = format!(
+                            "https://i.ytimg.com/vi_webp/{0}/hqdefault.webp 480w, https://i.ytimg.com/vi_webp/{0}/maxresdefault.webp 1280w",
+                            yt.video_id
+                        );
                         let jpg_src =
-                            format!("https://i.ytimg.com/vi/{}/maxresdefault.jpg", yt.video_id);
+                            format!("https://i.ytimg.com/vi/{}/hqdefault.jpg", yt.video_id);
                         view! {
                             <picture>
-                                <source srcset=webp_src type="image/webp" />
+                                <source
+                                    srcset=webp_srcset
+                                    sizes="(max-width: 768px) calc(100vw - 48px), 520px"
+                                    type="image/webp"
+                                />
                                 <img
                                     src=jpg_src
                                     alt=move || project.title.get(state.locale.get())

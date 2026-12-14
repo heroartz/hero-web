@@ -13,9 +13,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="dns-prefetch" href="https://i.ytimg.com" />
     <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..600&family=Unbounded:wght@700&display=swap"
+    />
+    <link
       href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..600&family=Unbounded:wght@700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..600&family=Unbounded:wght@700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <link data-trunk rel="css" href="styles/output.css" />
     <link data-trunk rel="copy-dir" href="public/images" />
@@ -24,6 +37,7 @@
     <script>
       (function () {
         try {
+          var root = document.documentElement;
           var stored = window.localStorage.getItem("ck-portfolio-theme");
           var prefersDark = window.matchMedia(
             "(prefers-color-scheme: dark)"
@@ -34,13 +48,16 @@
               : prefersDark
                 ? "dark"
                 : "light";
-          document.documentElement.setAttribute("data-theme", theme);
+          root.setAttribute("data-theme", theme);
           if (theme === "dark") {
-            document.documentElement.classList.add("dark");
+            root.classList.add("dark");
           } else {
-            document.documentElement.classList.remove("dark");
+            root.classList.remove("dark");
           }
-          document.documentElement.style.colorScheme = theme;
+          root.style.colorScheme = theme;
+          if (window.location.pathname.indexOf("/projects/") === 0) {
+            root.setAttribute("data-shell-skip", "");
+          }
         } catch (e) {}
       })();
     </script>
@@ -50,5 +67,155 @@
   <body
     class="bg-background text-foreground antialiased selection:bg-brand/20 selection:text-foreground"
   >
+    <div id="app-shell" class="relative min-h-screen">
+      <header class="sticky top-0 z-40 w-full border-b border-transparent bg-transparent">
+        <nav
+          aria-label="Primary navigation"
+          class="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-6 px-6 sm:px-10"
+        >
+          <a
+            href="/"
+            class="rounded-sm font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-foreground"
+          >
+            Hero Artz
+          </a>
+          <div class="flex items-center gap-7">
+            <div class="hidden items-center gap-6 md:flex">
+              <a href="/#projects" data-shell-t="nav_projects" class="py-1 text-sm text-muted-foreground">Projeler</a>
+              <a href="/#skills" data-shell-t="nav_skills" class="py-1 text-sm text-muted-foreground">Uzmanlık</a>
+              <a href="/#about" data-shell-t="nav_about" class="py-1 text-sm text-muted-foreground">Hakkımda</a>
+              <a href="/#contact" data-shell-t="nav_contact" class="py-1 text-sm text-muted-foreground">İletişim</a>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-0.5 text-xs">
+                <span class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md px-1.5 font-semibold text-foreground">TR</span>
+                <span aria-hidden="true" class="text-border-strong select-none">/</span>
+                <span class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-muted-foreground">EN</span>
+              </div>
+              <span class="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground" aria-hidden="true"></span>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      <main tabindex="-1" class="outline-none">
+        <section id="hero">
+          <div class="mx-auto max-w-[1120px] px-6 pt-24 pb-20 sm:px-10 sm:pt-32 sm:pb-28">
+            <h1
+              data-shell-t="hero_headline"
+              class="enter max-w-[18ch] font-[family-name:var(--font-display)] text-[38px] font-bold leading-[1.08] tracking-[-0.03em] text-balance text-foreground sm:text-[clamp(44px,5.4vw,72px)]"
+              style="--d: 0.04s; --rise: 12px;"
+            >
+              Arayüz tasarımı, grafik ve ses prodüksiyonu.
+            </h1>
+
+            <p
+              data-shell-t="hero_subtitle"
+              class="enter mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+              style="--d: 0.12s; --rise: 10px;"
+            >
+              İstanbul merkezli bağımsız UI/UX tasarımcısı, grafik tasarımcı ve müzik prodüktörü.
+            </p>
+
+            <div
+              class="enter mt-10 flex flex-wrap items-center gap-4"
+              style="--d: 0.2s; --rise: 10px;"
+            >
+              <a
+                href="#projects"
+                class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-solid px-6 text-sm font-semibold whitespace-nowrap select-none text-brand-foreground"
+              >
+                <span data-shell-t="hero_cta_projects">Projeler</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+                  <path d="M17 17L6 6" /><path d="M11 17.87C11 17.87 16.63 18.34 17.49 17.49C18.34 16.63 17.87 11 17.87 11" />
+                </svg>
+              </a>
+
+              <a
+                href="#contact"
+                class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-control-border bg-control px-6 text-sm font-semibold whitespace-nowrap select-none text-foreground shadow-sm"
+              >
+                <span data-shell-t="hero_cta_contact">İletişim</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section id="projects" class="scroll-mt-20 border-t border-border">
+          <div class="mx-auto max-w-[1120px] px-6 py-20 sm:px-10 sm:py-24">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <h2
+                data-shell-t="portfolio_title"
+                class="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl"
+              >
+                Projeler
+              </h2>
+              <div class="no-scrollbar max-w-full overflow-x-auto py-1 -my-1 sm:overflow-visible">
+                <div class="relative isolate inline-flex items-center gap-1 rounded-full bg-pill-track p-1">
+                  <span data-shell-t="filter_all" class="relative inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-pill-thumb px-3.5 text-xs font-semibold whitespace-nowrap text-foreground">Tümü</span>
+                  <span class="relative inline-flex h-9 shrink-0 items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap text-muted-foreground">UI/UX</span>
+                  <span data-shell-t="filter_production" class="relative inline-flex h-9 shrink-0 items-center justify-center rounded-full px-3.5 text-xs font-semibold whitespace-nowrap text-muted-foreground">Ses Prodüksiyonu</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2">
+              <a href="/projects/nodesty" class="group block w-full text-left">
+                <div class="aspect-[16/10] w-full overflow-hidden rounded-lg border border-border bg-stage">
+                  <img
+                    src="/images/nodesty-preview.webp"
+                    alt="Nodesty"
+                    width="1440"
+                    height="740"
+                    fetchpriority="high"
+                    decoding="async"
+                    class="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <div class="mt-4 flex items-baseline justify-between gap-4">
+                  <h3 class="min-w-0 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-foreground">
+                    Nodesty
+                  </h3>
+                  <div class="flex shrink-0 items-baseline gap-2.5 text-xs text-muted-foreground">
+                    <span class="tabular-nums">2026</span>
+                    <span>Figma</span>
+                  </div>
+                </div>
+                <p data-shell-t="nodesty_summary" class="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  Nodesty web sitesi için Figma üzerinde hazırlanan arayüz tasarımı ve bileşen sistemi.
+                </p>
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script>
+      (function () {
+        try {
+          if (window.localStorage.getItem("ck-portfolio-locale") !== "en") return;
+          document.documentElement.setAttribute("lang", "en");
+          var en = {
+            nav_projects: "Work",
+            nav_skills: "Practice",
+            nav_about: "About",
+            nav_contact: "Contact",
+            hero_headline: "Interface design, graphics, and music production.",
+            hero_subtitle: "Independent UI/UX designer, graphic designer, and music producer based in Istanbul.",
+            hero_cta_projects: "View Work",
+            hero_cta_contact: "Get in Touch",
+            portfolio_title: "Work",
+            filter_all: "All",
+            filter_production: "Audio Production",
+            nodesty_summary: "Web interface design and Figma component library created for Nodesty."
+          };
+          var els = document.querySelectorAll("[data-shell-t]");
+          for (var i = 0; i < els.length; i++) {
+            var k = els[i].getAttribute("data-shell-t");
+            if (en[k]) els[i].textContent = en[k];
+          }
+        } catch (e) {}
+      })();
+    </script>
   </body>
 </html>

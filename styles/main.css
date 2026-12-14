@@ -4,9 +4,27 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
+@font-face {
+  font-family: "Unbounded Fallback";
+  src: local("Arial Black"), local("Arial Bold"), local("Segoe UI Bold"), local("Helvetica Neue Bold");
+  size-adjust: 118%;
+  ascent-override: 82%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Golos Text Fallback";
+  src: local("Segoe UI"), local("Arial"), local("Helvetica Neue");
+  size-adjust: 103%;
+  ascent-override: 93%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
+
 @theme inline {
-  --font-display: "Unbounded", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Golos Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Unbounded", "Unbounded Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Golos Text", "Golos Text Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-background: var(--background);
@@ -127,6 +145,10 @@ p {
   opacity: 0.92;
 }
 
+html[data-shell-skip] #app-shell {
+  display: none;
+}
+
 #hero,
 #projects,
 #skills,
@@ -137,7 +159,7 @@ p {
 
 @keyframes rise-in {
   0% {
-    opacity: 0;
+    opacity: 0.01;
     transform: translate3d(0, var(--rise, 12px), 0);
   }
   100% {
@@ -167,9 +189,10 @@ p {
   will-change: auto;
 }
 
-/* During a View Transition, on-screen destination reveals snap cleanly into the new snapshot
-   so they don't double-animate on top of the route transition. Below-fold items still reveal on scroll. */
-html[data-route-transition].reveal-ready [data-reveal="visible"] {
+/* During a View Transition or initial #app-shell handoff, on-screen reveals snap cleanly
+   so they don't flicker or double-animate. Below-fold items still reveal smoothly on scroll. */
+html[data-route-transition].reveal-ready [data-reveal="visible"],
+html[data-shell-swapped].reveal-ready [data-reveal="visible"] {
   transition: none;
 }
 

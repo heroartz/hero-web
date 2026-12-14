@@ -21,14 +21,15 @@ function ensureObserver(): IntersectionObserver | null {
   if (io || typeof IntersectionObserver === 'undefined') return io
   io = new IntersectionObserver(
     (entries) => {
+      const vh = window.innerHeight || 900
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue
+        if (!entry.isIntersecting && entry.boundingClientRect.top >= vh) continue
         revealElement(entry.target)
       }
     },
     {
-      rootMargin: '0px 0px -6% 0px',
-      threshold: 0.04,
+      rootMargin: '0px 0px -2% 0px',
+      threshold: 0.01,
     },
   )
   return io
@@ -67,9 +68,19 @@ export function observeReveals(root: ParentNode = document): void {
 
   for (const el of above) revealElement(el)
   if (inView.length) {
-    requestAnimationFrame(() => {
+    // During an active View Transition or initial #app-shell -> WASM handoff, reveal on-screen
+    // elements immediately so there is zero opacity-0 flicker. Below-fold items still animate on scroll.
+    const rootEl = document.documentElement
+    if (rootEl.hasAttribute('data-route-transition') || rootEl.hasAttribute('data-shell-swapped')) {
       for (const el of inView) revealElement(el)
-    })
+      if (rootEl.hasAttribute('data-shell-swapped')) {
+        requestAnimationFrame(() => rootEl.removeAttribute('data-shell-swapped'))
+      }
+    } else {
+      requestAnimationFrame(() => {
+        for (const el of inView) revealElement(el)
+      })
+    }
   }
 
   if (observer) {
@@ -89,4 +100,13 @@ export function initReveals(): void {
       for (const el of document.querySelectorAll(REVEAL_SELECTOR)) revealElement(el)
     }
   })
+  // Never keep a keyboard-focused control inside an unrevealed block.
+  document.addEventListener(
+    'focusin',
+    (e) => {
+      const host = e.target instanceof Element ? e.target.closest(REVEAL_SELECTOR) : null
+      if (host) revealElement(host)
+    },
+    { passive: true },
+  )
 }

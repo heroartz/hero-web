@@ -9,7 +9,14 @@ use crate::data::dictionary;
 pub fn HeroSection() -> impl IntoView {
     let state = use_app_state();
     let dict = move || dictionary(state.locale.get());
-    let animate_enter = !state.has_navigated.get_untracked();
+    // Skip replaying `.enter` if the prerendered `#app-shell` already animated the hero on load
+    // or if we returned to Home via a View Transition.
+    let shell_swapped = web_sys::window()
+        .and_then(|w| w.document())
+        .and_then(|d| d.document_element())
+        .map(|el| el.has_attribute("data-shell-swapped"))
+        .unwrap_or(false);
+    let animate_enter = !state.has_navigated.get_untracked() && !shell_swapped;
     let enter_cls = if animate_enter { "enter " } else { "" };
 
     view! {
